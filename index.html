@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="en" class="light notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>Multi-Employee DTR Tracker</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .print-only { display: none; }
+
+        /* 8.5 x 13-inch Long Bond Paper Print Formatting */
+        @media print {
+            @page {
+                size: 8.5in 13in;
+                margin: 0.35in;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 10.5px !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .dtr-table th, .dtr-table td {
+                padding: 4px 6px !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+            .dtr-table input, .dtr-table select {
+                border: none !important;
+                background: transparent !important;
+                color: #0f172a !important;
+                padding: 0 !important;
+                appearance: none;
+                -webkit-appearance: none;
+            }
+        }
+
+        /* Thermal Slip (80mm / 58mm) Receipt Formatting */
+        .thermal-receipt {
+            font-family: 'Courier New', Courier, monospace;
+            background: #ffffff;
+            color: #000000;
+            margin: 0 auto;
+            border: 1px dashed #94a3b8;
+            box-sizing: border-box;
+        }
+        .thermal-receipt.w-80 {
+            width: 80mm;
+            max-width: 80mm;
+            padding: 3mm 4mm;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+        .thermal-receipt.w-58 {
+            width: 58mm;
+            max-width: 58mm;
+            padding: 2.5mm 3mm;
+            font-size: 10px;
+            line-height: 1.25;
+        }
+        .thermal-line {
+            border-top: 1px dashed #000000;
+            margin: 6px 0;
+        }
+        .thermal-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        @media print {
+            body.thermal-print-mode {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            body.thermal-print-mode > *:not(#thermalModal) {
+                display: none !important;
+            }
+            body.thermal-print-mode #thermalModal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                inset: auto !important;
+            }
+            body.thermal-print-mode #thermalModal .thermal-modal-shell {
+                border: none !important;
+                box-shadow: none !important;
+                max-width: none !important;
+                width: auto !important;
+                background: transparent !important;
+                border-radius: 0 !important;
+            }
+            body.thermal-print-mode #thermalModal .thermal-paper-wrap {
+                background: transparent !important;
+                padding: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            body.thermal-print-mode #thermalModal .thermal-no-print {
+                display: none !important;
+            }
+            body.thermal-print-mode #thermalSlipPaper {
+                border: none !important;
+                margin: 0 auto !important;
+                padding: 2mm 0 !important;
+                color: #000000 !important;
+            }
+            body.thermal-print-mode #thermalSlipPaper.w-80 {
+                width: 72mm !important;
+                max-width: 72mm !important;
+            }
+            body.thermal-print-mode #thermalSlipPaper.w-58 {
+                width: 48mm !important;
+                max-width: 48mm !important;
+            }
+        }
+
+        /* Salary Dashboard Fallback Print Mode (8.5 x 13-inch Long Bond Paper) */
+        @media print {
+            body.dashboard-print-mode {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body.dashboard-print-mode > *:not(#dashboardModal) {
+                display: none !important;
+            }
+            body.dashboard-print-mode #dashboardModal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                inset: auto !important;
+                overflow: visible !important;
+            }
+            body.dashboard-print-mode #dashboardModal .no-print {
+                display: none !important;
+            }
+            body.dashboard-print-mode #dashboardModal > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                overflow: visible !important;
+            }
+            body.dashboard-print-mode #dashboardModal .overflow-y-auto,
+            body.dashboard-print-mode #dashboardModal .overflow-x-auto {
+                overflow: visible !important;
+                max-height: none !important;
+            }
+            body.dashboard-print-mode #dashboardModal table input {
+                border: none !important;
+                background: transparent !important;
+                color: #0f172a !important;
+                padding: 0 !important;
+                width: auto !important;
+                text-align: right !important;
+            }
+            body.dashboard-print-mode #dashboardModal .dtr-table th,
+            body.dashboard-print-mode #dashboardModal .dtr-table td {
+                color: #0f172a !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Toolbar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-auto min-h-[60px] py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Multi-Employee DTR Tracker</h1>
+                        <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">Tablet Mode</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">14-Hour Straight Duty • PH Holiday &amp; OT Pay</p>
+                </div>
+            </div>
+
+            <!-- Toolbar Actions -->
+            <div class="flex items-center gap-2 shrink-0 flex-wrap lg:flex-nowrap justify-end">
+                <div class="hidden xl:flex h-10 items-center gap-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Auto-saves to localStorage">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span id="lastSavedBadge" class="whitespace-nowrap">Last saved: Ready</span>
+                </div>
+
+                <div id="roleBadge" class="hidden sm:flex h-10 items-center px-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 whitespace-nowrap">
+                    Manager
+                </div>
+
+                <button id="switchRoleBtn" type="button"
+                    class="h-10 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Switch Login</span>
+                </button>
+
+                <button id="openDashboardBtn" type="button"
+                    class="h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Salary Dashboard</span>
+                </button>
+
+                <button id="saveCutoffBtn" type="button"
+                    class="h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Save Cutoff</span>
+                </button>
+
+                <button id="openHistoryBtn" type="button"
+                    class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>History</span>
+                    <span id="historyCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 notranslate tabular-nums">0</span>
+                </button>
+
+                <button id="themeToggle" type="button" aria-label="Toggle Dark Mode"
+                    class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap">
+                    <svg id="sunIcon" class="w-4 h-4 hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                    <span id="themeLabel" class="hidden sm:inline">Dark</span>
+                </button>
+
+                <!-- 3-Dot More Menu Button (⋮) -->
+                <div class="relative">
+                    <button id="moreMenuBtn" type="button" aria-label="More actions" aria-haspopup="true" aria-expanded="false"
+                        class="h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors flex items-center justify-center cursor-pointer">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <circle cx="12" cy="19" r="2"/>
+                        </svg>
+                    </button>
+
+                    <div id="moreMenuDropdown" role="menu"
+                        class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 z-50">
+                        <button id="exportBackupBtn" type="button" role="menuitem"
+                            class="w-full h-11 px-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition cursor-pointer flex items-center gap-3">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Save Backup (.json)</span>
+                        </button>
+
+                        <button id="importBackupBtn" type="button" role="menuitem"
+                            class="w-full h-11 px-4 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-3">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Load Backup</span>
+                        </button>
+
+                        <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+
+                        <button id="openThermalBtn" type="button" role="menuitem"
+                            class="w-full h-11 px-4 text-left text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition cursor-pointer flex items-center gap-3">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5l-3-2-3 2-3-2-3 2V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
+                            </svg>
+                            <span>Thermal Slip (80mm/58mm)</span>
+                        </button>
+
+                        <button id="printBtn" type="button" role="menuitem"
+                            class="w-full h-11 px-4 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-3">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            <span>Print 8.5×13</span>
+                        </button>
+                    </div>
+                </div>
+                <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Responsive Layout -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col lg:flex-row gap-4 lg:gap-5">
+
+        <!-- Employee Sidebar -->
+        <aside class="w-full lg:w-72 shrink-0 no-print space-y-3">
+            <!-- Store / Company Name Card (above Employees list) -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 space-y-1.5">
+                <label for="companyNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Company Name</label>
+                <input id="companyNameInput" type="text" placeholder="Leony &amp; Joel Vegetable and Grocery Store"
+                    class="h-10 w-full px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="lg:sticky lg:top-[76px] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Employees (<span id="empCount" class="notranslate tabular-nums">0</span>)</h2>
+                    <button type="button" id="openAddEmpBtn"
+                        class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer shadow-sm whitespace-nowrap">
+                        + Add Employee
+                    </button>
+                </div>
+
+                <div id="employeeList" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[calc(100vh-190px)] pb-1 lg:pb-0 lg:pr-0.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 min-w-0 space-y-4">
+
+            <!-- Print-only 8.5 x 13-inch Header -->
+            <div class="print-only mb-3 border-b border-slate-300 pb-3">
+                <div id="printCompanyName" class="text-xs font-bold uppercase tracking-wider text-slate-600 notranslate">Leony &amp; Joel Vegetable and Grocery Store</div>
+                <h2 class="text-xl font-bold text-slate-900">Daily Time Record (DTR)</h2>
+                <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs mt-1 text-slate-700">
+                    <span><strong>Employee:</strong> <span id="printEmpName">—</span></span>
+                    <span><strong>Role:</strong> <span id="printEmpRole">—</span></span>
+                    <span><strong>Cutoff:</strong> <span id="printCutoff">—</span></span>
+                    <span><strong>Daily Rate:</strong> <span id="printDailyRate" class="notranslate tabular-nums">₱0.00</span></span>
+                    <span><strong>Reg Hrs/Day:</strong> <span id="printRegHrs" class="notranslate tabular-nums">14</span></span>
+                    <span><strong>Hourly Rate:</strong> <span id="printHourlyRate" class="notranslate tabular-nums">₱0.00</span></span>
+                    <span><strong>Gross:</strong> <span id="printGrossPay" class="notranslate tabular-nums">₱0.00</span></span>
+                    <span><strong>Advance/Bali:</strong> <span id="printAdvance" class="notranslate tabular-nums">-₱0.00</span></span>
+                    <span><strong>Net Pay:</strong> <span id="printNetPay" class="notranslate tabular-nums">₱0.00</span></span>
+                </div>
+            </div>
+
+            <!-- Active Employee Controls Card -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="activeEmpTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Select an Employee</h2>
+                            <span id="activeEmpRoleBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"></span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Straight-duty hours (no break deducted). Changes auto-save per employee.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="editActiveEmpBtn"
+                            class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                            Rename / Edit
+                        </button>
+                        <button type="button" id="deleteActiveEmpBtn"
+                            class="h-9 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 1: Rates & Advance / Bali -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="space-y-1">
+                        <label for="empDailyRate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Daily Rate (<span class="notranslate">₱</span>)</label>
+                        <input id="empDailyRate" type="number" min="0" step="10"
+                            class="h-10 w-full px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm font-semibold text-slate-900 dark:text-white notranslate tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="empRegHours" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Regular Hours / Day</label>
+                        <input id="empRegHours" type="number" min="1" max="24" step="0.5"
+                            class="h-10 w-full px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm font-semibold text-slate-900 dark:text-white notranslate tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="empHourlyRate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Hourly Rate (<span class="notranslate">₱</span>)</label>
+                        <input id="empHourlyRate" type="text" readonly
+                            class="h-10 w-full px-3 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-100 dark:bg-slate-800/40 text-sm font-semibold text-slate-600 dark:text-slate-300 notranslate tabular-nums cursor-not-allowed">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="empOtRate" class="block text-xs font-semibold text-amber-700 dark:text-amber-400">OT Rate / Hr (<span class="notranslate">₱</span>)</label>
+                        <input id="empOtRate" type="number" min="0" step="5" placeholder="Auto 1.25x"
+                            title="Leave 0 for automatic 1.25x hourly rate, or enter a fixed peso amount per OT hour"
+                            class="h-10 w-full px-3 rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50/50 dark:bg-amber-950/30 text-sm font-semibold text-amber-800 dark:text-amber-300 notranslate tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+
+                    <div class="space-y-1 col-span-2 lg:col-span-1">
+                        <label for="empAdvance" class="block text-xs font-semibold text-rose-600 dark:text-rose-400">Advance / Bali (<span class="notranslate">₱</span>)</label>
+                        <input id="empAdvance" type="number" min="0" step="10" placeholder="0"
+                            class="h-10 w-full px-3 rounded-xl border border-rose-300 dark:border-rose-700/80 bg-rose-50/50 dark:bg-rose-950/30 text-sm font-semibold text-rose-700 dark:text-rose-300 notranslate tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+                </div>
+
+                <!-- Row 2: Cutoff Start, Cutoff End & Apply Cutoff -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                    <div class="space-y-1 lg:col-span-4">
+                        <label for="empStartDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Cutoff Start</label>
+                        <input id="empStartDate" type="date"
+                            class="h-10 w-full px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="space-y-1 lg:col-span-4">
+                        <label for="empEndDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Cutoff End</label>
+                        <input id="empEndDate" type="date"
+                            class="h-10 w-full px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <button id="applyCutoffBtn" type="button"
+                            class="h-10 w-full px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm whitespace-nowrap">
+                            Apply Cutoff
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-2 pt-2">
+                        <button type="button" id="addDayBtn"
+                            class="h-10 px-4 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white text-xs font-semibold cursor-pointer transition whitespace-nowrap">
+                            + Add Day
+                        </button>
+                        <button type="button" id="fillSampleBtn"
+                            class="h-10 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer transition whitespace-nowrap">
+                            Fill Sample Times
+                        </button>
+                        <button type="button" id="toggleAllSummaryBtn"
+                            class="h-10 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold cursor-pointer transition whitespace-nowrap">
+                            All Employees Summary
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2">
+                        <button type="button" id="copyEmpSummaryBtn"
+                            class="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm whitespace-nowrap">
+                            Copy Summary
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Per-Employee 4-Card KPI Grid -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Hours</div>
+                    <div id="kpiTotalHrs" class="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1 notranslate tabular-nums">0.00</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Regular Hours</div>
+                    <div id="kpiRegHrs" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 notranslate tabular-nums">0.00</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">OT Hours</div>
+                    <div id="kpiOtHrs" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 notranslate tabular-nums">0.00</div>
+                </div>
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 text-white shadow-sm print-card flex flex-col justify-between min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Net Pay (after Bali)</div>
+                    <div id="kpiNetPay" class="text-xl sm:text-2xl font-extrabold mt-1 notranslate tabular-nums truncate">₱0.00</div>
+                    <div id="kpiPayBreakdown" class="text-[10px] leading-tight text-blue-100/90 mt-1 notranslate tabular-nums truncate">Gross: ₱0.00 | Bali: -₱0.00</div>
+                </div>
+            </section>
+
+            <!-- Collapsible All Employees Summary Table -->
+            <section id="allSummarySection" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-800/70 shadow-sm overflow-hidden print-card">
+                <div class="p-4 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-indigo-900/50 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-indigo-950 dark:text-indigo-200">All Employees Summary</h3>
+                        <p class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">Combined totals across all tracked employees.</p>
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                        <button type="button" id="copyAllSummaryBtn"
+                            class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer transition">
+                            Copy All
+                        </button>
+                        <button type="button" id="closeAllSummaryBtn"
+                            class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                            Hide
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm dtr-table">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-2.5 px-4">Employee</th>
+                                <th class="py-2.5 px-3 text-right">Days</th>
+                                <th class="py-2.5 px-3 text-right">Total Hrs</th>
+                                <th class="py-2.5 px-3 text-right">Reg Hrs</th>
+                                <th class="py-2.5 px-3 text-right">OT Hrs</th>
+                                <th class="py-2.5 px-3 text-right">Gross Pay</th>
+                                <th class="py-2.5 px-3 text-right">Advance / Bali</th>
+                                <th class="py-2.5 px-4 text-right">Net Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allSummaryTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums"></tbody>
+                        <tfoot id="allSummaryTableFoot" class="bg-slate-50 dark:bg-slate-800/80 font-bold border-t-2 border-slate-200 dark:border-slate-700 tabular-nums"></tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- DTR Editable Table -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden print-card">
+                <div class="overflow-x-auto overflow-y-auto max-h-[62vh]">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm dtr-table">
+                        <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shadow-xs">
+                            <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3 px-3 min-w-[140px]">Date</th>
+                                <th class="py-3 px-2 min-w-[115px]">Time In</th>
+                                <th class="py-3 px-2 min-w-[115px]">Time Out</th>
+                                <th class="py-3 px-2 min-w-[180px]">Day Type</th>
+                                <th class="py-3 px-2 w-[82px] text-right">Total Hrs</th>
+                                <th class="py-3 px-2 w-[78px] text-right">Reg Hrs</th>
+                                <th class="py-3 px-2 w-[72px] text-right">OT Hrs</th>
+                                <th class="py-3 px-3 min-w-[108px] text-right">Est. Pay</th>
+                                <th class="py-3 px-2 w-[68px] text-center no-print">Clear</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dtrTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add / Edit Employee Modal -->
+    <div id="empModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 id="empModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Add Employee</h3>
+                <button type="button" id="closeEmpModalBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+            </div>
+            <form id="empForm" class="space-y-3">
+                <div class="space-y-1">
+                    <label for="modalEmpName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Employee Name *</label>
+                    <input id="modalEmpName" type="text" required placeholder="e.g., Juan Dela Cruz"
+                        class="min-h-[42px] w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="space-y-1">
+                    <label for="modalEmpRole" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Role / Position (optional)</label>
+                    <input id="modalEmpRole" type="text" placeholder="e.g., Duty Supervisor"
+                        class="min-h-[42px] w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="modalEmpDailyRate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Daily Rate (<span class="notranslate">₱</span>)</label>
+                        <input id="modalEmpDailyRate" type="number" min="0" step="10" value="850"
+                            class="min-h-[42px] w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="modalEmpRegHours" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Regular Hrs / Day</label>
+                        <input id="modalEmpRegHours" type="number" min="1" max="24" step="0.5" value="14"
+                            class="min-h-[42px] w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelEmpModalBtn"
+                        class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition shadow-sm">
+                        Save Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl w-full max-w-sm p-5 space-y-4">
+            <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+            <p id="confirmModalMsg" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="confirmCancelBtn"
+                    class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancel
+                </button>
+                <button type="button" id="confirmOkBtn"
+                    class="min-h-[42px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Dashboard Modal -->
+    <div id="dashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0 no-print">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div id="dashCompanyName" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 notranslate truncate">Leony &amp; Joel Vegetable and Grocery Store</div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Salary Dashboard</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Overview of all employees' computed salary, Advance / Bali deductions, and Net Pay.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap no-print">
+                    <button type="button" id="copyDashboardBtn"
+                        class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition shadow-sm">
+                        Copy Dashboard Summary
+                    </button>
+                    <button type="button" id="printDashboardBtn"
+                        class="min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        Print
+                    </button>
+                    <button type="button" id="closeDashboardBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Dashboard Top KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Employees</div>
+                        <div id="dashTotalEmp" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 notranslate tabular-nums">0</div>
+                    </div>
+                    <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 p-4">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Total Gross Payroll</div>
+                        <div id="dashTotalGross" class="text-xl sm:text-2xl font-extrabold text-blue-700 dark:text-blue-300 mt-1 notranslate tabular-nums">₱0.00</div>
+                    </div>
+                    <div class="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 p-4">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">Total Advance / Bali</div>
+                        <div id="dashTotalAdvance" class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 notranslate tabular-nums">-₱0.00</div>
+                    </div>
+                    <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-4 text-white shadow-sm">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Grand Total Net Pay</div>
+                        <div id="dashTotalNet" class="text-xl sm:text-2xl font-extrabold mt-1 notranslate tabular-nums">₱0.00</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Table -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm dtr-table">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3 px-3 min-w-[140px]">Employee</th>
+                                <th class="py-3 px-2 min-w-[110px]">Role</th>
+                                <th class="py-3 px-2 min-w-[145px]">Cutoff</th>
+                                <th class="py-3 px-2 text-right">Days</th>
+                                <th class="py-3 px-2 text-right">Total Hrs</th>
+                                <th class="py-3 px-2 text-right">Reg Hrs</th>
+                                <th class="py-3 px-2 text-right">OT Hrs</th>
+                                <th class="py-3 px-2 text-right">Gross Pay</th>
+                                <th class="py-3 px-2 min-w-[130px] text-right">Advance / Bali</th>
+                                <th class="py-3 px-3 text-right">Net Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums"></tbody>
+                        <tfoot id="dashboardTableFoot" class="bg-slate-50 dark:bg-slate-800/80 font-bold border-t-2 border-slate-200 dark:border-slate-700 tabular-nums"></tfoot>
+                    </table>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 no-print">
+                    Tip: Click an employee's name to jump straight to their DTR. You can also adjust <strong>Advance / Bali</strong> inline right inside this dashboard.
+                </p>
+            </div>
+
+            <div class="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end bg-slate-50/70 dark:bg-slate-800/40 no-print">
+                <button type="button" id="dashboardCloseFooterBtn"
+                    class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Cutoff Modal -->
+    <div id="saveCutoffModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Save Cutoff to History</h3>
+                <button type="button" id="closeSaveCutoffModalBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+            </div>
+            <form id="saveCutoffForm" class="space-y-3">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                    <div><span class="text-slate-500 dark:text-slate-400">Employee:</span> <strong id="saveCutoffEmpName" class="text-slate-900 dark:text-white">—</strong></div>
+                    <div><span class="text-slate-500 dark:text-slate-400">Cutoff Range:</span> <strong id="saveCutoffRange" class="text-slate-900 dark:text-white">—</strong></div>
+                    <div><span class="text-slate-500 dark:text-slate-400">Totals:</span> <strong id="saveCutoffTotals" class="text-emerald-600 dark:text-emerald-400 notranslate">0.00 hrs • ₱0.00</strong></div>
+                </div>
+                <div class="space-y-1">
+                    <label for="saveCutoffLabelInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Custom Label (optional)</label>
+                    <input id="saveCutoffLabelInput" type="text" placeholder="e.g., Dec 1–15, 2026 Cutoff"
+                        class="min-h-[42px] w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelSaveCutoffModalBtn"
+                        class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition shadow-sm">
+                        Save Snapshot
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Saved Cutoff History</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Load, print, or delete archived DTR cutoffs.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+                        <button type="button" id="historyFilterActiveBtn" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer transition">Active Employee</button>
+                        <button type="button" id="historyFilterAllBtn" class="min-h-[36px] px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer transition">All Employees</button>
+                    </div>
+                    <button type="button" id="closeHistoryModalBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+                </div>
+            </div>
+            <div id="historyListContainer" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+            <div class="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                <span id="historyFooterSummary">0 saved records</span>
+                <button type="button" id="historyCloseFooterBtn" class="min-h-[40px] px-4 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thermal Slip Preview Modal (80x70mm default, 58mm option) -->
+    <div id="thermalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="thermal-modal-shell bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="thermal-no-print flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Thermal Slip</h3>
+                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+                        <button type="button" id="thermal80Btn" class="min-h-[32px] px-2.5 py-1 rounded-md bg-blue-600 text-white cursor-pointer transition">80mm</button>
+                        <button type="button" id="thermal58Btn" class="min-h-[32px] px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 cursor-pointer transition">58mm</button>
+                    </div>
+                </div>
+                <button type="button" id="closeThermalBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+            </div>
+            <div class="thermal-paper-wrap p-4 bg-slate-100 dark:bg-slate-950 overflow-auto max-h-[65vh]">
+                <div id="thermalSlipPaper" class="thermal-receipt w-80 notranslate"></div>
+            </div>
+            <div class="thermal-no-print flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Margins: None • Scale: 100%</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cancelThermalBtn" class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">Close</button>
+                    <button type="button" id="printThermalBtn" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm">Print Slip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dual Login Gate Modal (Manager & Employee) -->
+    <div id="loginGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 pt-6 pb-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-blue-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Ledger Access
+                    </span>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 notranslate">DTR Cloud</span>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight">Sign in to Workspace</h2>
+                <p class="text-xs text-slate-300">Use your Store Code to sync with Supabase, then sign in as Manager or Employee.</p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <!-- Unique Store / Workspace Code -->
+                <div class="space-y-1">
+                    <label for="storeCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Workspace Code</label>
+                    <input id="storeCodeInput" type="text" placeholder="e.g., LJVG-2026"
+                        class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Dual Login Mode Tabs -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+                    <button id="tabManagerLogin" type="button"
+                        class="h-10 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer transition shadow-xs">
+                        Manager
+                    </button>
+                    <button id="tabEmployeeLogin" type="button"
+                        class="h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition">
+                        Employee
+                    </button>
+                </div>
+
+                <!-- Manager Login Form -->
+                <form id="managerLoginForm" class="space-y-3">
+                    <div class="space-y-1">
+                        <label for="managerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Manager PIN</label>
+                        <input id="managerPinInput" type="password" inputmode="numeric" required placeholder="Default: 1234"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
+                    <button type="submit"
+                        class="min-h-[44px] w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
+                        Continue as Manager
+                    </button>
+                </form>
+
+                <!-- Employee Login Form -->
+                <form id="employeeLoginForm" class="hidden space-y-3">
+                    <div class="space-y-1">
+                        <label for="employeeLoginSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Employee</label>
+                        <select id="employeeLoginSelect"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="employeeAccessCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Employee Unique Code (optional)</label>
+                        <input id="employeeAccessCodeInput" type="text" placeholder="Leave blank if no code set"
+                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold uppercase text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit"
+                        class="min-h-[44px] w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
+                        Continue as Employee (View Only)
+                    </button>
+                </form>
+
+                <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+                    <span>Offline cache: <strong class="text-slate-700 dark:text-slate-200">Enabled</strong></span>
+                    <span class="notranslate">Default PIN: 1234</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 no-print">
+        Done!
+    </div>
+
+    <!-- Footer Watermark -->
+    <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70 mt-auto no-print">
+        Built with <a href="https://ranz.dev" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">ranz.dev</a>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            try {
+                const STORAGE_KEY = 'ph_multi_dtr_tracker_v2';
+                const THEME_KEY = 'ph_multi_dtr_theme_v2';
+                const SESSION_KEY = 'ph_multi_dtr_session_v1';
+                const MANAGER_PIN_KEY = 'ph_multi_dtr_mgr_pin_v1';
+                const STORE_CODE_KEY = 'ph_multi_dtr_store_code_v1';
+                const DEFAULT_MANAGER_PIN = '1234';
+                const DEFAULT_COMPANY_NAME = 'Leony & Joel Vegetable and Grocery Store';
+
+                // Replace with your Supabase Project URL and Anon Key
+                const SUPABASE_URL = '';
+                const SUPABASE_ANON_KEY = '';
+                const SUPABASE_TABLE = 'dtr_workspaces';
+
+                const DAY_TYPES = {
+                    regular: { label: 'Regular (100%)', mult: 1.0 },
+                    special: { label: 'Special Non-Working (130%)', mult: 1.3 },
+                    holiday: { label: 'Regular Holiday (200%)', mult: 2.0 }
+                };
+
+                function normalizeCode(val) {
+                    return String(val || '').trim().toUpperCase().replace(/\s+/g, '-');
+                }
+
+                function getStoreCode() {
+                    try {
+                        const raw = $('storeCodeInput') ? $('storeCodeInput').value : localStorage.getItem(STORE_CODE_KEY);
+                        return normalizeCode(raw) || 'DEFAULT-STORE';
+                    } catch (e) {
+                        return 'DEFAULT-STORE';
+                    }
+                }
+
+                function hasSupabaseConfig() {
+                    return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+                }
+
+                let isSyncingSupabase = false;
+                let supabaseSyncTimer = null;
+
+                async function pullFromSupabase(storeCode) {
+                    if (!hasSupabaseConfig()) return null;
+                    const code = normalizeCode(storeCode);
+                    if (!code) return null;
+                    try {
+                        const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_TABLE +
+                            '?store_code=eq.' + encodeURIComponent(code) + '&select=store_code,manager_pin_hash,payload,updated_at';
+                        const res = await fetch(url, {
+                            method: 'GET',
+                            headers: {
+                                apikey: SUPABASE_ANON_KEY,
+                                Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+                            }
+                        });
+                        if (!res.ok) return null;
+                        const rows = await res.json();
+                        return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+                    } catch (e) {
+                        return null;
+                    }
+                }
+
+                async function syncToSupabase() {
+                    if (!hasSupabaseConfig() || isSyncingSupabase || !isManager()) return;
+                    const code = getStoreCode();
+                    isSyncingSupabase = true;
+                    try {
+                        const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_TABLE + '?on_conflict=store_code';
+                        const payload = {
+                            store_code: code,
+                            manager_pin_hash: getManagerPin(),
+                            payload: state,
+                            updated_at: new Date().toISOString()
+                        };
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                apikey: SUPABASE_ANON_KEY,
+                                Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+                                'Content-Type': 'application/json',
+                                Prefer: 'resolution=merge-duplicates,return=minimal'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) {
+                            setText('lastSavedBadge', 'Cloud synced: ' + code);
+                        }
+                    } catch (e) {
+                        // Offline fallback keeps localStorage intact
+                    } finally {
+                        isSyncingSupabase = false;
+                    }
+                }
+
+                function scheduleSupabaseSync() {
+                    if (!hasSupabaseConfig() || !isManager()) return;
+                    clearTimeout(supabaseSyncTimer);
+                    supabaseSyncTimer = setTimeout(syncToSupabase, 800);
+                }
+
+                // Safe DOM helpers
+                function $(id) { return document.getElementById(id); }
+                function setText(id, val) {
+                    const el = $(id);
+                    if (el) el.textContent = String(val);
+                }
+                function escapeHtml(str) {
+                    return String(str || '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                }
+                function formatPHP(val) {
+                    const n = Number.isFinite(val) ? val : 0;
+                    return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+
+                // Toast Notification
+                let toastTimer = null;
+                function showToast(msg) {
+                    try {
+                        const t = $('toast');
+                        if (!t) return;
+                        t.textContent = msg;
+                        t.classList.remove('opacity-0');
+                        t.classList.add('opacity-100');
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(function () {
+                            t.classList.remove('opacity-100');
+                            t.classList.add('opacity-0');
+                        }, 2400);
+                    } catch (e) {}
+                }
+
+                // Clipboard copy helper (safe inside iFrames)
+                function copyText(text, successMsg) {
+                    try {
+                        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                            navigator.clipboard.writeText(text).then(
+                                function () { showToast(successMsg || 'Copied to clipboard!'); },
+                                function () { copyTextFallback(text, successMsg); }
+                            );
+                            return;
+                        }
+                    } catch (e) {}
+                    copyTextFallback(text, successMsg);
+                }
+
+                function copyTextFallback(text, successMsg) {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        showToast(successMsg || 'Copied to clipboard!');
+                    } catch (e) {
+                        showToast('Unable to copy text.');
+                    }
+                }
+
+                // Local YYYY-MM-DD Date Formatting
+                function toIsoDate(d) {
+                    const y = d.getFullYear();
+                    const m = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    return y + '-' + m + '-' + day;
+                }
+
+                function parseTimeToMins(str) {
+                    if (!str || typeof str !== 'string' || !str.includes(':')) return null;
+                    const parts = str.split(':');
+                    const h = parseInt(parts[0], 10);
+                    const m = parseInt(parts[1], 10);
+                    if (isNaN(h) || isNaN(m)) return null;
+                    return h * 60 + m;
+                }
+
+                function getDefaultCutoff() {
+                    const now = new Date();
+                    return {
+                        start: toIsoDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+                        end: toIsoDate(new Date(now.getFullYear(), now.getMonth(), 15))
+                    };
+                }
+
+                function createSampleLogs(startIso, filled) {
+                    const base = startIso ? new Date(startIso + 'T00:00:00') : new Date();
+                    const sampleShifts = [
+                        { timeIn: '07:00', timeOut: '21:00', dayType: 'regular' },
+                        { timeIn: '07:00', timeOut: '22:00', dayType: 'regular' },
+                        { timeIn: '18:00', timeOut: '08:00', dayType: 'regular' },
+                        { timeIn: '07:00', timeOut: '21:00', dayType: 'special' },
+                        { timeIn: '07:00', timeOut: '21:00', dayType: 'regular' }
+                    ];
+                    const logs = [];
+                    for (let i = 0; i < 5; i++) {
+                        const d = new Date(base);
+                        d.setDate(d.getDate() + i);
+                        const s = sampleShifts[i];
+                        logs.push({
+                            date: toIsoDate(d),
+                            timeIn: filled ? s.timeIn : '',
+                            timeOut: filled ? s.timeOut : '',
+                            dayType: s.dayType
+                        });
+                    }
+                    return logs;
+                }
+
+                function createDefaultState() {
+                    const c = getDefaultCutoff();
+                    return {
+                        companyName: DEFAULT_COMPANY_NAME,
+                        employees: [
+                            {
+                                id: 'emp-juan',
+                                name: 'Juan Dela Cruz',
+                                role: 'Duty Supervisor',
+                                dailyRate: 850,
+                                regHours: 14,
+                                advance: 0,
+                                startDate: c.start,
+                                endDate: c.end,
+                                logs: createSampleLogs(c.start, true)
+                            },
+                            {
+                                id: 'emp-maria',
+                                name: 'Maria Santos',
+                                role: 'Shift Staff',
+                                dailyRate: 700,
+                                regHours: 14,
+                                advance: 0,
+                                startDate: c.start,
+                                endDate: c.end,
+                                logs: createSampleLogs(c.start, false)
+                            }
+                        ],
+                        activeId: 'emp-juan',
+                        history: [],
+                        lastSavedAt: new Date().toISOString()
+                    };
+                }
+
+                // Application State
+                let state = createDefaultState();
+                let currentSession = { role: null, employeeId: null };
+                let empModalMode = 'add';
+                let confirmCallback = null;
+                let historyFilterMode = 'active';
+                let thermalWidth = '80';
+
+                function formatSavedTime(iso) {
+                    if (!iso) return 'Ready';
+                    try {
+                        const d = new Date(iso);
+                        if (isNaN(d.getTime())) return 'Ready';
+                        return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                    } catch (e) {
+                        return 'Ready';
+                    }
+                }
+
+                function isManager() {
+                    return currentSession && currentSession.role === 'manager';
+                }
+
+                function getManagerPin() {
+                    try {
+                        return localStorage.getItem(MANAGER_PIN_KEY) || DEFAULT_MANAGER_PIN;
+                    } catch (e) {
+                        return DEFAULT_MANAGER_PIN;
+                    }
+                }
+
+                function saveSession(role, employeeId) {
+                    currentSession = { role: role, employeeId: employeeId || null };
+                    try {
+                        sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+                    } catch (e) {}
+                }
+
+                function loadSession() {
+                    try {
+                        const raw = sessionStorage.getItem(SESSION_KEY);
+                        if (!raw) return;
+                        const parsed = JSON.parse(raw);
+                        if (parsed && (parsed.role === 'manager' || parsed.role === 'employee')) {
+                            currentSession = { role: parsed.role, employeeId: parsed.employeeId || null };
+                        }
+                    } catch (e) {}
+                }
+
+                function openLoginGate(defaultTab) {
+                    const modal = $('loginGateModal');
+                    const errEl = $('loginErrorMsg');
+                    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+                    if ($('managerPinInput')) $('managerPinInput').value = '';
+                    if ($('employeeAccessCodeInput')) $('employeeAccessCodeInput').value = '';
+                    if ($('storeCodeInput')) {
+                        try {
+                            $('storeCodeInput').value = localStorage.getItem(STORE_CODE_KEY) || '';
+                        } catch (e) {}
+                    }
+
+                    const sel = $('employeeLoginSelect');
+                    if (sel) {
+                        sel.innerHTML = '';
+                        state.employees.forEach(function (emp) {
+                            const opt = document.createElement('option');
+                            opt.value = emp.id;
+                            opt.textContent = emp.name + (emp.role ? ' (' + emp.role + ')' : '');
+                            sel.appendChild(opt);
+                        });
+                    }
+
+                    setLoginTab(defaultTab || 'manager');
+                    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+                }
+
+                function closeLoginGate() {
+                    const modal = $('loginGateModal');
+                    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+                }
+
+                function setLoginTab(tab) {
+                    const isMgr = tab === 'manager';
+                    const tabMgr = $('tabManagerLogin');
+                    const tabEmp = $('tabEmployeeLogin');
+                    const formMgr = $('managerLoginForm');
+                    const formEmp = $('employeeLoginForm');
+                    if (tabMgr) {
+                        tabMgr.className = isMgr
+                            ? 'h-10 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer transition'
+                            : 'h-10 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
+                    }
+                    if (tabEmp) {
+                        tabEmp.className = !isMgr
+                            ? 'h-10 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer transition'
+                            : 'h-10 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
+                    }
+                    if (formMgr) formMgr.classList.toggle('hidden', !isMgr);
+                    if (formEmp) formEmp.classList.toggle('hidden', isMgr);
+                }
+
+                function applyRolePermissions() {
+                    const mgr = isManager();
+                    const badge = $('roleBadge');
+                    if (badge) {
+                        if (currentSession.role === 'manager') {
+                            badge.textContent = 'Manager';
+                        } else if (currentSession.role === 'employee') {
+                            const emp = state.employees.find(function (e) { return e.id === currentSession.employeeId; });
+                            badge.textContent = 'Employee: ' + (emp ? emp.name : 'View');
+                        }
+                    }
+
+                    const lockIds = [
+                        'companyNameInput', 'openAddEmpBtn', 'editActiveEmpBtn', 'deleteActiveEmpBtn',
+                        'empDailyRate', 'empRegHours', 'empOtRate', 'empAdvance',
+                        'empStartDate', 'empEndDate', 'applyCutoffBtn', 'addDayBtn', 'fillSampleBtn',
+                        'saveCutoffBtn', 'exportBackupBtn', 'importBackupBtn'
+                    ];
+                    lockIds.forEach(function (id) {
+                        const el = $(id);
+                        if (!el) return;
+                        el.disabled = !mgr;
+                        el.classList.toggle('opacity-50', !mgr);
+                        el.classList.toggle('pointer-events-none', !mgr);
+                    });
+
+                    const dtrBody = $('dtrTableBody');
+                    if (dtrBody) {
+                        dtrBody.querySelectorAll('input, select, button[data-clear-row]').forEach(function (el) {
+                            el.disabled = !mgr;
+                            el.classList.toggle('opacity-60', !mgr);
+                        });
+                    }
+                }
+
+                if ($('tabManagerLogin')) $('tabManagerLogin').addEventListener('click', function () { setLoginTab('manager'); });
+                if ($('tabEmployeeLogin')) $('tabEmployeeLogin').addEventListener('click', function () { setLoginTab('employee'); });
+                if ($('switchRoleBtn')) {
+                    $('switchRoleBtn').addEventListener('click', function () {
+                        openLoginGate(isManager() ? 'employee' : 'manager');
+                    });
+                }
+
+                if ($('managerLoginForm')) {
+                    $('managerLoginForm').addEventListener('submit', async function (e) {
+                        e.preventDefault();
+                        const storeCode = getStoreCode();
+                        const pin = $('managerPinInput') ? $('managerPinInput').value.trim() : '';
+                        const errEl = $('loginErrorMsg');
+
+                        try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
+
+                        const remote = await pullFromSupabase(storeCode);
+                        const expectedPin = (remote && remote.manager_pin_hash) ? String(remote.manager_pin_hash) : getManagerPin();
+
+                        if (pin !== expectedPin) {
+                            if (errEl) {
+                                errEl.textContent = 'Incorrect Manager PIN for ' + storeCode + '. Default is 1234.';
+                                errEl.classList.remove('hidden');
+                            }
+                            return;
+                        }
+
+                        try { localStorage.setItem(MANAGER_PIN_KEY, expectedPin); } catch (err) {}
+
+                        if (remote && remote.payload && Array.isArray(remote.payload.employees) && remote.payload.employees.length > 0) {
+                            state = {
+                                companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
+                                    ? remote.payload.companyName.trim()
+                                    : DEFAULT_COMPANY_NAME,
+                                employees: remote.payload.employees.map(normalizeEmployee),
+                                activeId: remote.payload.activeId || remote.payload.employees[0].id,
+                                history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
+                                lastSavedAt: remote.updated_at || new Date().toISOString()
+                            };
+                        }
+
+                        saveSession('manager', null);
+                        saveState();
+                        closeLoginGate();
+                        renderAll();
+                        await syncToSupabase();
+                        showToast('Manager logged in (' + storeCode + ').');
+                    });
+                }
+
+                if ($('employeeLoginForm')) {
+                    $('employeeLoginForm').addEventListener('submit', async function (e) {
+                        e.preventDefault();
+                        const storeCode = getStoreCode();
+                        const empId = $('employeeLoginSelect') ? $('employeeLoginSelect').value : '';
+                        const accessCode = normalizeCode($('employeeAccessCodeInput') ? $('employeeAccessCodeInput').value : '');
+                        const errEl = $('loginErrorMsg');
+                        if (!empId) return;
+
+                        try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
+
+                        const remote = await pullFromSupabase(storeCode);
+                        if (remote && remote.payload && Array.isArray(remote.payload.employees) && remote.payload.employees.length > 0) {
+                            state = {
+                                companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
+                                    ? remote.payload.companyName.trim()
+                                    : DEFAULT_COMPANY_NAME,
+                                employees: remote.payload.employees.map(normalizeEmployee),
+                                activeId: empId,
+                                history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
+                                lastSavedAt: remote.updated_at || new Date().toISOString()
+                            };
+                        }
+
+                        const emp = state.employees.find(function (x) { return x.id === empId; });
+                        if (emp && emp.accessCode && normalizeCode(emp.accessCode) !== accessCode) {
+                            setLoginTab('manager');
+                            if (errEl) {
+                                errEl.textContent = 'Invalid Employee Unique Code for ' + emp.name + '.';
+                                errEl.classList.remove('hidden');
+                            }
+                            return;
+                        }
+
+                        state.activeId = empId;
+                        saveState();
+                        saveSession('employee', empId);
+                        closeLoginGate();
+                        renderAll();
+                        showToast('Employee logged in (' + storeCode + ').');
+                    });
+                }
+
+                function updateStatusBadges() {
+                    setText('lastSavedBadge', 'Last saved: ' + formatSavedTime(state.lastSavedAt));
+                    setText('historyCountBadge', String(Array.isArray(state.history) ? state.history.length : 0));
+                }
+
+                function saveState() {
+                    try {
+                        state.lastSavedAt = new Date().toISOString();
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                        updateStatusBadges();
+                        scheduleSupabaseSync();
+                    } catch (e) {
+                        setText('lastSavedBadge', 'Storage unavailable');
+                    }
+                }
+
+                function normalizeEmployee(e) {
+                    return {
+                        id: (e && e.id) ? e.id : ('emp-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+                        name: (e && e.name) ? e.name : 'Employee',
+                        role: (e && e.role) ? e.role : '',
+                        accessCode: (e && e.accessCode) ? normalizeCode(e.accessCode) : '',
+                        dailyRate: Math.max(0, Number(e && e.dailyRate) || 0),
+                        regHours: Math.min(24, Math.max(1, Number(e && e.regHours) || 14)),
+                        otRate: Math.max(0, Number(e && e.otRate) || 0),
+                        advance: Math.max(0, Number(e && e.advance) || 0),
+                        startDate: (e && e.startDate) ? e.startDate : '',
+                        endDate: (e && e.endDate) ? e.endDate : '',
+                        logs: Array.isArray(e && e.logs) ? e.logs : []
+                    };
+                }
+
+                function getCompanyName() {
+                    const val = (state && typeof state.companyName === 'string') ? state.companyName.trim() : '';
+                    return val || DEFAULT_COMPANY_NAME;
+                }
+
+                function loadState() {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (!raw) return;
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.employees) && parsed.employees.length > 0) {
+                            state = {
+                                companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
+                                    ? parsed.companyName.trim()
+                                    : DEFAULT_COMPANY_NAME,
+                                employees: parsed.employees.map(normalizeEmployee),
+                                activeId: parsed.activeId || parsed.employees[0].id,
+                                history: Array.isArray(parsed.history) ? parsed.history : [],
+                                lastSavedAt: parsed.lastSavedAt || new Date().toISOString()
+                            };
+                            if (!state.employees.some(function (e) { return e.id === state.activeId; })) {
+                                state.activeId = state.employees[0].id;
+                            }
+                        }
+                    } catch (e) {
+                        state = createDefaultState();
+                        saveState();
+                    }
+                }
+
+                function getActiveEmployee() {
+                    if (!Array.isArray(state.employees) || state.employees.length === 0) return null;
+                    return state.employees.find(function (e) { return e.id === state.activeId; }) || state.employees[0] || null;
+                }
+
+                // Core 14-Hour Straight-Duty Calculation (NO break deducted)
+                function computeLog(log, emp) {
+                    const regLimit = (Number(emp.regHours) > 0) ? Number(emp.regHours) : 14;
+                    const dailyRate = Math.max(0, Number(emp.dailyRate) || 0);
+                    const hourlyRate = dailyRate / regLimit;
+                    const customOtRate = Math.max(0, Number(emp.otRate) || 0);
+
+                    const inMin = parseTimeToMins(log.timeIn);
+                    const outMin = parseTimeToMins(log.timeOut);
+                    if (inMin === null || outMin === null) {
+                        return { worked: false, totalHrs: 0, regHrs: 0, otHrs: 0, pay: 0 };
+                    }
+
+                    let endMin = outMin;
+                    if (endMin < inMin) {
+                        endMin += 1440; // Auto-detect overnight shift
+                    }
+
+                    const totalHrs = Math.max(0, endMin - inMin) / 60;
+                    const regHrs = Math.min(totalHrs, regLimit);
+                    const otHrs = Math.max(0, totalHrs - regLimit);
+
+                    const dt = DAY_TYPES[log.dayType] || DAY_TYPES.regular;
+                    const basePay = regHrs * hourlyRate * dt.mult;
+                    const otPay = customOtRate > 0
+                        ? (otHrs * customOtRate)
+                        : (otHrs * hourlyRate * dt.mult * 1.25);
+
+                    return {
+                        worked: true,
+                        totalHrs: totalHrs,
+                        regHrs: regHrs,
+                        otHrs: otHrs,
+                        pay: basePay + otPay
+                    };
+                }
+
+                function computeTotals(emp) {
+                    let days = 0, totalHrs = 0, regHrs = 0, otHrs = 0, grossPay = 0;
+                    (emp.logs || []).forEach(function (log) {
+                        const m = computeLog(log, emp);
+                        if (m.worked) {
+                            days++;
+                            totalHrs += m.totalHrs;
+                            regHrs += m.regHrs;
+                            otHrs += m.otHrs;
+                            grossPay += m.pay;
+                        }
+                    });
+                    const advance = Math.max(0, Number(emp.advance) || 0);
+                    const netPay = grossPay - advance;
+                    return {
+                        days: days,
+                        totalHrs: totalHrs,
+                        regHrs: regHrs,
+                        otHrs: otHrs,
+                        grossPay: grossPay,
+                        advance: advance,
+                        netPay: netPay,
+                        pay: netPay
+                    };
+                }
+
+                // Theme Toggle
+                function applyTheme(isDark) {
+                    try {
+                        const html = document.documentElement;
+                        if (isDark) {
+                            html.classList.add('dark');
+                            if ($('sunIcon')) $('sunIcon').classList.remove('hidden');
+                            if ($('moonIcon')) $('moonIcon').classList.add('hidden');
+                            setText('themeLabel', 'Light');
+                        } else {
+                            html.classList.remove('dark');
+                            if ($('sunIcon')) $('sunIcon').classList.add('hidden');
+                            if ($('moonIcon')) $('moonIcon').classList.remove('hidden');
+                            setText('themeLabel', 'Dark');
+                        }
+                        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+                    } catch (e) {}
+                }
+
+                if ($('themeToggle')) {
+                    $('themeToggle').addEventListener('click', function () {
+                        applyTheme(!document.documentElement.classList.contains('dark'));
+                    });
+                }
+
+                try {
+                    const savedTheme = localStorage.getItem(THEME_KEY);
+                    applyTheme(savedTheme === 'dark');
+                } catch (e) {
+                    applyTheme(false);
+                }
+
+                // Custom Confirm Modal
+                function openConfirm(title, msg, onConfirm) {
+                    setText('confirmModalTitle', title);
+                    setText('confirmModalMsg', msg);
+                    confirmCallback = onConfirm;
+                    const m = $('confirmModal');
+                    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                }
+                function closeConfirm() {
+                    const m = $('confirmModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                    confirmCallback = null;
+                }
+                if ($('confirmCancelBtn')) $('confirmCancelBtn').addEventListener('click', closeConfirm);
+                if ($('confirmOkBtn')) {
+                    $('confirmOkBtn').addEventListener('click', function () {
+                        const cb = confirmCallback;
+                        closeConfirm();
+                        if (typeof cb === 'function') cb();
+                    });
+                }
+
+                // Employee Modal (Add / Edit)
+                function openEmpModal(mode) {
+                    empModalMode = mode;
+                    const emp = getActiveEmployee();
+                    setText('empModalTitle', mode === 'edit' ? 'Rename / Edit Employee' : 'Add Employee');
+                    if (mode === 'edit' && emp) {
+                        if ($('modalEmpName')) $('modalEmpName').value = emp.name || '';
+                        if ($('modalEmpRole')) $('modalEmpRole').value = emp.role || '';
+                        if ($('modalEmpDailyRate')) $('modalEmpDailyRate').value = emp.dailyRate || 0;
+                        if ($('modalEmpRegHours')) $('modalEmpRegHours').value = emp.regHours || 14;
+                    } else {
+                        if ($('modalEmpName')) $('modalEmpName').value = '';
+                        if ($('modalEmpRole')) $('modalEmpRole').value = '';
+                        if ($('modalEmpDailyRate')) $('modalEmpDailyRate').value = '750';
+                        if ($('modalEmpRegHours')) $('modalEmpRegHours').value = '14';
+                    }
+                    const m = $('empModal');
+                    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                    if ($('modalEmpName')) $('modalEmpName').focus();
+                }
+                function closeEmpModal() {
+                    const m = $('empModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                }
+
+                if ($('openAddEmpBtn')) $('openAddEmpBtn').addEventListener('click', function () { openEmpModal('add'); });
+                if ($('editActiveEmpBtn')) $('editActiveEmpBtn').addEventListener('click', function () { if (getActiveEmployee()) openEmpModal('edit'); });
+                if ($('closeEmpModalBtn')) $('closeEmpModalBtn').addEventListener('click', closeEmpModal);
+                if ($('cancelEmpModalBtn')) $('cancelEmpModalBtn').addEventListener('click', closeEmpModal);
+
+                if ($('empForm')) {
+                    $('empForm').addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const name = ($('modalEmpName') ? $('modalEmpName').value.trim() : '');
+                        if (!name) return;
+                        const role = ($('modalEmpRole') ? $('modalEmpRole').value.trim() : '');
+                        const dailyRate = Math.max(0, parseFloat($('modalEmpDailyRate') ? $('modalEmpDailyRate').value : 0) || 0);
+                        const regHours = Math.min(24, Math.max(1, parseFloat($('modalEmpRegHours') ? $('modalEmpRegHours').value : 14) || 14));
+
+                        if (empModalMode === 'edit') {
+                            const emp = getActiveEmployee();
+                            if (emp) {
+                                emp.name = name;
+                                emp.role = role;
+                                emp.dailyRate = dailyRate;
+                                emp.regHours = regHours;
+                                showToast('Employee updated.');
+                            }
+                        } else {
+                            const c = getDefaultCutoff();
+                            const newEmp = {
+                                id: 'emp-' + Date.now(),
+                                name: name,
+                                role: role,
+                                dailyRate: dailyRate,
+                                regHours: regHours,
+                                advance: 0,
+                                startDate: c.start,
+                                endDate: c.end,
+                                logs: createSampleLogs(c.start, false)
+                            };
+                            state.employees.push(newEmp);
+                            state.activeId = newEmp.id;
+                            showToast('Employee added.');
+                        }
+                        saveState();
+                        closeEmpModal();
+                        renderAll();
+                    });
+                }
+
+                // Render Sidebar
+                function renderEmployeeList() {
+                    const list = $('employeeList');
+                    if (!list) return;
+                    setText('empCount', state.employees.length);
+                    list.innerHTML = '';
+
+                    state.employees.forEach(function (emp) {
+                        const isActive = emp.id === state.activeId;
+                        const t = computeTotals(emp);
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'min-w-[210px] lg:min-w-0 lg:w-full shrink-0 text-left p-3.5 rounded-xl border transition cursor-pointer ' + (
+                            isActive
+                                ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500/70 dark:border-blue-500/60 shadow-sm'
+                                : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/70 hover:border-blue-300 dark:hover:border-slate-600'
+                        );
+                        btn.innerHTML =
+                            '<div class="flex items-start justify-between gap-2">' +
+                                '<div class="min-w-0">' +
+                                    '<div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + escapeHtml(emp.name) + '</div>' +
+                                    '<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + escapeHtml(emp.role || 'Employee') + '</div>' +
+                                '</div>' +
+                                '<span class="text-xs font-bold text-blue-600 dark:text-blue-400 shrink-0 notranslate tabular-nums">' + formatPHP(t.netPay) + '</span>' +
+                            '</div>' +
+                            '<div class="mt-1.5 flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400 notranslate tabular-nums">' +
+                                '<span>' + t.days + 'd</span>' +
+                                '<span>' + t.totalHrs.toFixed(1) + 'h</span>' +
+                                (t.advance > 0
+                                    ? '<span class="text-rose-500 dark:text-rose-400">Bali: -' + formatPHP(t.advance) + '</span>'
+                                    : '<span>' + (emp.regHours || 14) + 'h/day</span>') +
+                            '</div>';
+
+                        btn.addEventListener('click', function () {
+                            state.activeId = emp.id;
+                            saveState();
+                            renderAll();
+                        });
+                        list.appendChild(btn);
+                    });
+                }
+
+                // Render Active Panel & DTR Table
+                function renderActivePanel() {
+                    const emp = getActiveEmployee();
+                    if (!emp) return;
+
+                    const companyName = getCompanyName();
+                    if ($('companyNameInput') && document.activeElement !== $('companyNameInput')) {
+                        $('companyNameInput').value = companyName;
+                    }
+                    setText('printCompanyName', companyName);
+                    setText('dashCompanyName', companyName);
+
+                    setText('activeEmpTitle', emp.name);
+                    const badge = $('activeEmpRoleBadge');
+                    if (badge) {
+                        if (emp.role) {
+                            badge.textContent = emp.role;
+                            badge.classList.remove('hidden');
+                        } else {
+                            badge.classList.add('hidden');
+                        }
+                    }
+
+                    const regHrs = (Number(emp.regHours) > 0) ? Number(emp.regHours) : 14;
+                    const hourly = (Number(emp.dailyRate) || 0) / regHrs;
+                    const otRate = Math.max(0, Number(emp.otRate) || 0);
+                    const advance = Math.max(0, Number(emp.advance) || 0);
+
+                    if ($('empDailyRate')) $('empDailyRate').value = emp.dailyRate;
+                    if ($('empRegHours')) $('empRegHours').value = regHrs;
+                    if ($('empHourlyRate')) $('empHourlyRate').value = formatPHP(hourly);
+                    if ($('empOtRate')) $('empOtRate').value = otRate;
+                    if ($('empAdvance')) $('empAdvance').value = advance;
+                    if ($('empStartDate')) $('empStartDate').value = emp.startDate || '';
+                    if ($('empEndDate')) $('empEndDate').value = emp.endDate || '';
+
+                    // Print-only header
+                    setText('printEmpName', emp.name);
+                    setText('printEmpRole', emp.role || '—');
+                    setText('printCutoff', (emp.startDate || '—') + ' to ' + (emp.endDate || '—'));
+                    setText('printDailyRate', formatPHP(Number(emp.dailyRate) || 0));
+                    setText('printRegHrs', regHrs);
+                    setText('printHourlyRate', formatPHP(hourly));
+
+                    renderDtrTable(emp);
+                }
+
+                function renderDtrTable(emp) {
+                    const tbody = $('dtrTableBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = '';
+
+                    const logs = Array.isArray(emp.logs) ? emp.logs : [];
+                    logs.forEach(function (log, rIdx) {
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors';
+
+                        const optionsHtml = Object.keys(DAY_TYPES).map(function (k) {
+                            return '<option value="' + k + '"' + (log.dayType === k ? ' selected' : '') + '>' + DAY_TYPES[k].label + '</option>';
+                        }).join('');
+
+                        tr.innerHTML =
+                            '<td class="py-2.5 px-3">' +
+                                '<input type="date" data-row="' + rIdx + '" data-col="0" data-field="date" value="' + escapeHtml(log.date || '') + '" ' +
+                                'class="dtr-nav min-h-[42px] w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2">' +
+                                '<input type="time" data-row="' + rIdx + '" data-col="1" data-field="timeIn" value="' + escapeHtml(log.timeIn || '') + '" ' +
+                                'class="dtr-nav min-h-[42px] w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2">' +
+                                '<input type="time" data-row="' + rIdx + '" data-col="2" data-field="timeOut" value="' + escapeHtml(log.timeOut || '') + '" ' +
+                                'class="dtr-nav min-h-[42px] w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2">' +
+                                '<select data-row="' + rIdx + '" data-col="3" data-field="dayType" ' +
+                                'class="dtr-nav min-h-[42px] w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                                    optionsHtml +
+                                '</select>' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2 text-right font-semibold text-blue-600 dark:text-blue-400 notranslate cell-total">0.00</td>' +
+                            '<td class="py-2.5 px-2 text-right font-medium text-slate-700 dark:text-slate-300 notranslate cell-reg">0.00</td>' +
+                            '<td class="py-2.5 px-2 text-right font-medium text-amber-600 dark:text-amber-400 notranslate cell-ot">0.00</td>' +
+                            '<td class="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white notranslate cell-pay">₱0.00</td>' +
+                            '<td class="py-2.5 px-2 text-center no-print">' +
+                                '<button type="button" data-clear-row="' + rIdx + '" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 cursor-pointer transition">Clear</button>' +
+                            '</td>';
+                        tbody.appendChild(tr);
+                    });
+
+                    recalculateUI();
+                }
+
+                function recalculateUI() {
+                    const emp = getActiveEmployee();
+                    if (!emp) return;
+
+                    const tbody = $('dtrTableBody');
+                    const trs = tbody ? tbody.querySelectorAll('tr') : [];
+                    let totalHrs = 0, regHrs = 0, otHrs = 0, grossPay = 0;
+
+                    (emp.logs || []).forEach(function (log, idx) {
+                        const m = computeLog(log, emp);
+                        if (m.worked) {
+                            totalHrs += m.totalHrs;
+                            regHrs += m.regHrs;
+                            otHrs += m.otHrs;
+                            grossPay += m.pay;
+                        }
+                        const tr = trs[idx];
+                        if (tr) {
+                            const cTotal = tr.querySelector('.cell-total');
+                            const cReg = tr.querySelector('.cell-reg');
+                            const cOt = tr.querySelector('.cell-ot');
+                            const cPay = tr.querySelector('.cell-pay');
+                            if (cTotal) cTotal.textContent = m.totalHrs.toFixed(2);
+                            if (cReg) cReg.textContent = m.regHrs.toFixed(2);
+                            if (cOt) cOt.textContent = m.otHrs.toFixed(2);
+                            if (cPay) cPay.textContent = formatPHP(m.pay);
+                        }
+                    });
+
+                    const advance = Math.max(0, Number(emp.advance) || 0);
+                    const netPay = grossPay - advance;
+
+                    setText('kpiTotalHrs', totalHrs.toFixed(2));
+                    setText('kpiRegHrs', regHrs.toFixed(2));
+                    setText('kpiOtHrs', otHrs.toFixed(2));
+                    setText('kpiNetPay', formatPHP(netPay));
+                    setText('kpiPayBreakdown', 'Gross: ' + formatPHP(grossPay) + ' | Bali: -' + formatPHP(advance));
+
+                    setText('printGrossPay', formatPHP(grossPay));
+                    setText('printAdvance', '-' + formatPHP(advance));
+                    setText('printNetPay', formatPHP(netPay));
+
+                    renderAllSummary();
+                    renderEmployeeList();
+                    saveState();
+                }
+
+                function renderAllSummary() {
+                    const tbody = $('allSummaryTableBody');
+                    const tfoot = $('allSummaryTableFoot');
+                    if (!tbody || !tfoot) return;
+
+                    let gDays = 0, gTotal = 0, gReg = 0, gOt = 0, gGross = 0, gAdv = 0, gNet = 0;
+                    tbody.innerHTML = '';
+
+                    state.employees.forEach(function (emp) {
+                        const t = computeTotals(emp);
+                        gDays += t.days;
+                        gTotal += t.totalHrs;
+                        gReg += t.regHrs;
+                        gOt += t.otHrs;
+                        gGross += t.grossPay;
+                        gAdv += t.advance;
+                        gNet += t.netPay;
+
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
+                        tr.innerHTML =
+                            '<td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white">' + escapeHtml(emp.name) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right notranslate">' + t.days + '</td>' +
+                            '<td class="py-2.5 px-3 text-right text-blue-600 dark:text-blue-400 font-medium notranslate">' + t.totalHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right notranslate">' + t.regHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right text-amber-600 dark:text-amber-400 notranslate">' + t.otHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-medium text-slate-700 dark:text-slate-300 notranslate">' + formatPHP(t.grossPay) + '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-medium text-rose-600 dark:text-rose-400 notranslate">-' + formatPHP(t.advance) + '</td>' +
+                            '<td class="py-2.5 px-4 text-right font-bold text-slate-900 dark:text-white notranslate">' + formatPHP(t.netPay) + '</td>';
+                        tbody.appendChild(tr);
+                    });
+
+                    tfoot.innerHTML =
+                        '<tr>' +
+                            '<td class="py-3 px-4 text-slate-900 dark:text-white">GRAND TOTAL (' + state.employees.length + ')</td>' +
+                            '<td class="py-3 px-3 text-right notranslate">' + gDays + '</td>' +
+                            '<td class="py-3 px-3 text-right text-blue-600 dark:text-blue-400 notranslate">' + gTotal.toFixed(2) + '</td>' +
+                            '<td class="py-3 px-3 text-right notranslate">' + gReg.toFixed(2) + '</td>' +
+                            '<td class="py-3 px-3 text-right text-amber-600 dark:text-amber-400 notranslate">' + gOt.toFixed(2) + '</td>' +
+                            '<td class="py-3 px-3 text-right text-slate-800 dark:text-slate-200 notranslate">' + formatPHP(gGross) + '</td>' +
+                            '<td class="py-3 px-3 text-right text-rose-600 dark:text-rose-400 notranslate">-' + formatPHP(gAdv) + '</td>' +
+                            '<td class="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 text-base notranslate">' + formatPHP(gNet) + '</td>' +
+                        '</tr>';
+                }
+
+                // Salary Dashboard Modal
+                function updateDashboardTotalsFooter(gDays, gTotal, gReg, gOt, gGross, gAdv, gNet) {
+                    setText('dashTotalEmp', state.employees.length);
+                    setText('dashTotalGross', formatPHP(gGross));
+                    setText('dashTotalAdvance', '-' + formatPHP(gAdv));
+                    setText('dashTotalNet', formatPHP(gNet));
+                    const tfoot = $('dashboardTableFoot');
+                    if (tfoot) {
+                        tfoot.innerHTML =
+                            '<tr>' +
+                                '<td colspan="3" class="py-3 px-3 text-slate-900 dark:text-white">GRAND TOTAL (' + state.employees.length + ' Employees)</td>' +
+                                '<td class="py-3 px-2 text-right notranslate">' + gDays + '</td>' +
+                                '<td class="py-3 px-2 text-right text-blue-600 dark:text-blue-400 notranslate">' + gTotal.toFixed(2) + '</td>' +
+                                '<td class="py-3 px-2 text-right text-slate-700 dark:text-slate-300 notranslate">' + gReg.toFixed(2) + '</td>' +
+                                '<td class="py-3 px-2 text-right text-amber-600 dark:text-amber-400 notranslate">' + gOt.toFixed(2) + '</td>' +
+                                '<td class="py-3 px-2 text-right text-slate-900 dark:text-white notranslate">' + formatPHP(gGross) + '</td>' +
+                                '<td class="py-3 px-2 text-right text-rose-600 dark:text-rose-400 notranslate">-' + formatPHP(gAdv) + '</td>' +
+                                '<td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 text-base notranslate">' + formatPHP(gNet) + '</td>' +
+                            '</tr>';
+                    }
+                }
+
+                function renderDashboardModal() {
+                    const tbody = $('dashboardTableBody');
+                    if (!tbody) return;
+
+                    let gDays = 0, gTotal = 0, gReg = 0, gOt = 0, gGross = 0, gAdv = 0, gNet = 0;
+                    tbody.innerHTML = '';
+
+                    state.employees.forEach(function (emp) {
+                        const t = computeTotals(emp);
+                        gDays += t.days;
+                        gTotal += t.totalHrs;
+                        gReg += t.regHrs;
+                        gOt += t.otHrs;
+                        gGross += t.grossPay;
+                        gAdv += t.advance;
+                        gNet += t.netPay;
+
+                        const cutoffStr = (emp.startDate || '—') + ' to ' + (emp.endDate || '—');
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors';
+                        tr.innerHTML =
+                            '<td class="py-2.5 px-3">' +
+                                '<button type="button" data-dash-select="' + escapeHtml(emp.id) + '" class="text-left font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">' +
+                                    escapeHtml(emp.name) +
+                                '</button>' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2 text-slate-500 dark:text-slate-400">' + escapeHtml(emp.role || '—') + '</td>' +
+                            '<td class="py-2.5 px-2 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + escapeHtml(cutoffStr) + '</td>' +
+                            '<td class="py-2.5 px-2 text-right notranslate">' + t.days + '</td>' +
+                            '<td class="py-2.5 px-2 text-right font-medium text-blue-600 dark:text-blue-400 notranslate">' + t.totalHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-2 text-right text-slate-700 dark:text-slate-300 notranslate">' + t.regHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-2 text-right text-amber-600 dark:text-amber-400 notranslate">' + t.otHrs.toFixed(2) + '</td>' +
+                            '<td class="py-2.5 px-2 text-right font-medium text-slate-800 dark:text-slate-200 notranslate">' + formatPHP(t.grossPay) + '</td>' +
+                            '<td class="py-2.5 px-2 text-right">' +
+                                '<input type="number" min="0" step="10" data-dash-adv="' + escapeHtml(emp.id) + '" value="' + escapeHtml(String(t.advance)) + '" ' +
+                                'class="min-h-[38px] w-28 px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700/80 bg-rose-50/50 dark:bg-rose-950/30 text-right text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 notranslate focus:outline-none focus:ring-2 focus:ring-rose-500">' +
+                            '</td>' +
+                            '<td class="py-2.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 notranslate dash-row-net">' + formatPHP(t.netPay) + '</td>';
+                        tbody.appendChild(tr);
+                    });
+
+                    updateDashboardTotalsFooter(gDays, gTotal, gReg, gOt, gGross, gAdv, gNet);
+                }
+
+                function openDashboardModal() {
+                    renderDashboardModal();
+                    const m = $('dashboardModal');
+                    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                }
+
+                function closeDashboardModal() {
+                    const m = $('dashboardModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                }
+
+                function openThermalModal() {
+                    updateThermalWidthButtons();
+                    renderThermalSlip();
+                    const m = $('thermalModal');
+                    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                }
+
+                function renderAll() {
+                    renderEmployeeList();
+                    renderActivePanel();
+                    renderAllSummary();
+                    updateStatusBadges();
+                    applyRolePermissions();
+                }
+
+                // Table events & Arrow-key navigation
+                const dtrBody = $('dtrTableBody');
+                if (dtrBody) {
+                    function handleCellUpdate(e) {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        const field = e.target.getAttribute('data-field');
+                        const rIdx = parseInt(e.target.getAttribute('data-row'), 10);
+                        if (!field || isNaN(rIdx) || !emp.logs[rIdx]) return;
+                        emp.logs[rIdx][field] = e.target.value;
+                        recalculateUI();
+                    }
+                    dtrBody.addEventListener('input', handleCellUpdate);
+                    dtrBody.addEventListener('change', handleCellUpdate);
+
+                    dtrBody.addEventListener('click', function (e) {
+                        const btn = e.target.closest('button[data-clear-row]');
+                        if (!btn) return;
+                        const emp = getActiveEmployee();
+                        const rIdx = parseInt(btn.getAttribute('data-clear-row'), 10);
+                        if (emp && emp.logs[rIdx]) {
+                            emp.logs[rIdx].timeIn = '';
+                            emp.logs[rIdx].timeOut = '';
+                            renderDtrTable(emp);
+                            showToast('Row cleared.');
+                        }
+                    });
+
+                    dtrBody.addEventListener('keydown', function (e) {
+                        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) === -1) return;
+                        if (!e.target.classList.contains('dtr-nav')) return;
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        const r = parseInt(e.target.getAttribute('data-row'), 10);
+                        const c = parseInt(e.target.getAttribute('data-col'), 10);
+                        let nr = r, nc = c;
+                        if (e.key === 'ArrowUp') nr = Math.max(0, r - 1);
+                        if (e.key === 'ArrowDown') nr = Math.min(emp.logs.length - 1, r + 1);
+                        if (e.key === 'ArrowLeft') nc = Math.max(0, c - 1);
+                        if (e.key === 'ArrowRight') nc = Math.min(3, c + 1);
+                        if (nr !== r || nc !== c) {
+                            const nextEl = dtrBody.querySelector('.dtr-nav[data-row="' + nr + '"][data-col="' + nc + '"]');
+                            if (nextEl) {
+                                e.preventDefault();
+                                nextEl.focus();
+                            }
+                        }
+                    });
+                }
+
+                // Active employee settings inputs
+                if ($('companyNameInput')) {
+                    $('companyNameInput').addEventListener('input', function () {
+                        state.companyName = this.value;
+                        const displayName = getCompanyName();
+                        setText('printCompanyName', displayName);
+                        setText('dashCompanyName', displayName);
+                        saveState();
+                    });
+                }
+
+                if ($('empDailyRate')) {
+                    $('empDailyRate').addEventListener('input', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.dailyRate = Math.max(0, parseFloat(this.value) || 0);
+                        const reg = (Number(emp.regHours) > 0) ? Number(emp.regHours) : 14;
+                        if ($('empHourlyRate')) $('empHourlyRate').value = formatPHP(emp.dailyRate / reg);
+                        setText('printDailyRate', formatPHP(emp.dailyRate));
+                        setText('printHourlyRate', formatPHP(emp.dailyRate / reg));
+                        recalculateUI();
+                    });
+                }
+
+                if ($('empRegHours')) {
+                    $('empRegHours').addEventListener('input', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.regHours = Math.min(24, Math.max(1, parseFloat(this.value) || 14));
+                        const hourly = (Number(emp.dailyRate) || 0) / emp.regHours;
+                        if ($('empHourlyRate')) $('empHourlyRate').value = formatPHP(hourly);
+                        setText('printRegHrs', emp.regHours);
+                        setText('printHourlyRate', formatPHP(hourly));
+                        recalculateUI();
+                    });
+                }
+
+                if ($('empOtRate')) {
+                    $('empOtRate').addEventListener('input', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.otRate = Math.max(0, parseFloat(this.value) || 0);
+                        recalculateUI();
+                    });
+                }
+
+                if ($('empAdvance')) {
+                    $('empAdvance').addEventListener('input', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.advance = Math.max(0, parseFloat(this.value) || 0);
+                        recalculateUI();
+                    });
+                }
+
+                // Apply Cutoff (updates startDate/endDate & aligns row dates while keeping logs)
+                if ($('applyCutoffBtn')) {
+                    $('applyCutoffBtn').addEventListener('click', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        const startVal = $('empStartDate') ? $('empStartDate').value : '';
+                        const endVal = $('empEndDate') ? $('empEndDate').value : '';
+                        emp.startDate = startVal;
+                        emp.endDate = endVal;
+                        if (startVal && Array.isArray(emp.logs) && emp.logs.length > 0) {
+                            const base = new Date(startVal + 'T00:00:00');
+                            if (!isNaN(base.getTime())) {
+                                emp.logs.forEach(function (log, idx) {
+                                    const d = new Date(base);
+                                    d.setDate(d.getDate() + idx);
+                                    log.date = toIsoDate(d);
+                                });
+                            }
+                        }
+                        saveState();
+                        renderAll();
+                        showToast('Cutoff applied.');
+                    });
+                }
+
+                // Add Day / Sample Times / All Summary
+                if ($('addDayBtn')) {
+                    $('addDayBtn').addEventListener('click', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.logs = Array.isArray(emp.logs) ? emp.logs : [];
+                        let nextDate = emp.startDate || toIsoDate(new Date());
+                        if (emp.logs.length > 0) {
+                            const lastIso = emp.logs[emp.logs.length - 1].date;
+                            const lastDate = new Date(lastIso + 'T00:00:00');
+                            if (!isNaN(lastDate.getTime())) {
+                                lastDate.setDate(lastDate.getDate() + 1);
+                                nextDate = toIsoDate(lastDate);
+                            }
+                        }
+                        emp.logs.push({ date: nextDate, timeIn: '', timeOut: '', dayType: 'regular' });
+                        saveState();
+                        renderDtrTable(emp);
+                        showToast('Day row added.');
+                    });
+                }
+
+                if ($('fillSampleBtn')) {
+                    $('fillSampleBtn').addEventListener('click', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        emp.logs = createSampleLogs(emp.startDate || toIsoDate(new Date()), true);
+                        saveState();
+                        renderDtrTable(emp);
+                        showToast('Sample times filled.');
+                    });
+                }
+
+                if ($('toggleAllSummaryBtn')) {
+                    $('toggleAllSummaryBtn').addEventListener('click', function () {
+                        const sec = $('allSummarySection');
+                        if (!sec) return;
+                        sec.classList.toggle('hidden');
+                        if (!sec.classList.contains('hidden')) renderAllSummary();
+                    });
+                }
+                if ($('closeAllSummaryBtn')) {
+                    $('closeAllSummaryBtn').addEventListener('click', function () {
+                        const sec = $('allSummarySection');
+                        if (sec) sec.classList.add('hidden');
+                    });
+                }
+
+                // Delete Active Employee
+                if ($('deleteActiveEmpBtn')) {
+                    $('deleteActiveEmpBtn').addEventListener('click', function () {
+                        if (state.employees.length <= 1) {
+                            showToast('At least one employee is required.');
+                            return;
+                        }
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        openConfirm('Delete Employee', 'Remove "' + emp.name + '" and all their DTR logs?', function () {
+                            state.employees = state.employees.filter(function (e) { return e.id !== emp.id; });
+                            state.activeId = state.employees[0].id;
+                            saveState();
+                            renderAll();
+                            showToast('Employee deleted.');
+                        });
+                    });
+                }
+
+                // Copy Summary Helpers
+                function buildEmployeeSummaryText(emp) {
+                    const t = computeTotals(emp);
+                    return [
+                        getCompanyName(),
+                        'DTR Summary - ' + emp.name + (emp.role ? ' (' + emp.role + ')' : ''),
+                        'Cutoff: ' + (emp.startDate || '—') + ' to ' + (emp.endDate || '—'),
+                        'Days: ' + t.days + ' | Total Hrs: ' + t.totalHrs.toFixed(2) + ' | Reg: ' + t.regHrs.toFixed(2) + ' | OT: ' + t.otHrs.toFixed(2),
+                        'Gross: ' + formatPHP(t.grossPay) + ' | Advance/Bali: -' + formatPHP(t.advance) + ' | Net Pay: ' + formatPHP(t.netPay)
+                    ].join('\n');
+                }
+
+                if ($('copyEmpSummaryBtn')) {
+                    $('copyEmpSummaryBtn').addEventListener('click', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        copyText(buildEmployeeSummaryText(emp), 'Employee summary copied!');
+                    });
+                }
+
+                if ($('copyAllSummaryBtn')) {
+                    $('copyAllSummaryBtn').addEventListener('click', function () {
+                        const lines = [getCompanyName() + ' - All Employees Salary Summary', ''];
+                        let gGross = 0, gAdv = 0, gNet = 0;
+                        state.employees.forEach(function (emp) {
+                            const t = computeTotals(emp);
+                            gGross += t.grossPay;
+                            gAdv += t.advance;
+                            gNet += t.netPay;
+                            lines.push(emp.name + ': ' + t.days + 'd, ' + t.totalHrs.toFixed(2) + 'h | Gross ' + formatPHP(t.grossPay) + ' | Bali -' + formatPHP(t.advance) + ' | Net ' + formatPHP(t.netPay));
+                        });
+                        lines.push('', 'TOTAL Gross: ' + formatPHP(gGross) + ' | Bali: -' + formatPHP(gAdv) + ' | Net: ' + formatPHP(gNet));
+                        copyText(lines.join('\n'), 'All employees summary copied!');
+                    });
+                }
+
+                // Dashboard Modal Events & Inline Advance/Bali Editing
+                if ($('openDashboardBtn')) $('openDashboardBtn').addEventListener('click', openDashboardModal);
+                if ($('closeDashboardBtn')) $('closeDashboardBtn').addEventListener('click', closeDashboardModal);
+                if ($('dashboardCloseFooterBtn')) $('dashboardCloseFooterBtn').addEventListener('click', closeDashboardModal);
+
+                const dashBody = $('dashboardTableBody');
+                if (dashBody) {
+                    dashBody.addEventListener('click', function (e) {
+                        const btn = e.target.closest('button[data-dash-select]');
+                        if (!btn) return;
+                        const empId = btn.getAttribute('data-dash-select');
+                        if (empId) {
+                            state.activeId = empId;
+                            saveState();
+                            closeDashboardModal();
+                            renderAll();
+                        }
+                    });
+
+                    dashBody.addEventListener('input', function (e) {
+                        const input = e.target.closest('input[data-dash-adv]');
+                        if (!input) return;
+                        const empId = input.getAttribute('data-dash-adv');
+                        const emp = state.employees.find(function (x) { return x.id === empId; });
+                        if (!emp) return;
+                        const adv = Math.max(0, parseFloat(input.value) || 0);
+                        emp.advance = adv;
+
+                        const t = computeTotals(emp);
+                        const row = input.closest('tr');
+                        if (row) {
+                            const netCell = row.querySelector('.dash-row-net');
+                            if (netCell) netCell.textContent = formatPHP(t.netPay);
+                        }
+
+                        let gDays = 0, gTotal = 0, gReg = 0, gOt = 0, gGross = 0, gAdv = 0, gNet = 0;
+                        state.employees.forEach(function (x) {
+                            const xt = computeTotals(x);
+                            gDays += xt.days; gTotal += xt.totalHrs; gReg += xt.regHrs; gOt += xt.otHrs;
+                            gGross += xt.grossPay; gAdv += xt.advance; gNet += xt.netPay;
+                        });
+                        updateDashboardTotalsFooter(gDays, gTotal, gReg, gOt, gGross, gAdv, gNet);
+
+                        if (emp.id === state.activeId) {
+                            if ($('empAdvance')) $('empAdvance').value = adv;
+                            recalculateUI();
+                        } else {
+                            saveState();
+                            renderEmployeeList();
+                            renderAllSummary();
+                        }
+                    });
+                }
+
+                if ($('copyDashboardBtn')) {
+                    $('copyDashboardBtn').addEventListener('click', function () {
+                        const lines = [getCompanyName() + ' - Salary Dashboard', ''];
+                        let gGross = 0, gAdv = 0, gNet = 0;
+                        state.employees.forEach(function (emp) {
+                            const t = computeTotals(emp);
+                            gGross += t.grossPay; gAdv += t.advance; gNet += t.netPay;
+                            lines.push(emp.name + ' | Gross: ' + formatPHP(t.grossPay) + ' | Bali: -' + formatPHP(t.advance) + ' | Net: ' + formatPHP(t.netPay));
+                        });
+                        lines.push('', 'Grand Gross: ' + formatPHP(gGross) + ' | Grand Bali: -' + formatPHP(gAdv) + ' | Grand Net: ' + formatPHP(gNet));
+                        copyText(lines.join('\n'), 'Dashboard summary copied!');
+                    });
+                }
+
+                // Standalone 8.5x13 Print Window for Salary Dashboard (with fallback)
+                if ($('printDashboardBtn')) {
+                    $('printDashboardBtn').addEventListener('click', function () {
+                        renderDashboardModal();
+                        const modalEl = $('dashboardModal');
+                        const tableEl = modalEl ? modalEl.querySelector('table') : null;
+                        if (!tableEl) {
+                            showToast('No dashboard table found.');
+                            return;
+                        }
+                        const clone = tableEl.cloneNode(true);
+                        clone.querySelectorAll('input[data-dash-adv]').forEach(function (inp) {
+                            const span = document.createElement('span');
+                            span.textContent = '-' + formatPHP(Math.max(0, parseFloat(inp.value) || 0));
+                            inp.replaceWith(span);
+                        });
+                        clone.querySelectorAll('button[data-dash-select]').forEach(function (btn) {
+                            const span = document.createElement('span');
+                            span.textContent = btn.textContent;
+                            btn.replaceWith(span);
+                        });
+
+                        const printHtml = '<!doctype html><html><head><meta charset="utf-8"><title>Salary Dashboard Summary</title>' +
+                            '<style>@page{size:8.5in 13in;margin:0.35in;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;font-size:11px;}' +
+                            'h2{margin:0 0 2px 0;font-size:16px;}.co{font-size:11px;font-weight:bold;text-transform:uppercase;color:#334155;}' +
+                            '.meta{font-size:10px;color:#64748b;margin-bottom:10px;}table{width:100%;border-collapse:collapse;}' +
+                            'th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;}th{background:#f1f5f9;font-size:10px;text-transform:uppercase;}' +
+                            '.text-right{text-align:right;}tfoot td{font-weight:bold;background:#f8fafc;}' +
+                            '.foot{margin-top:14px;text-align:center;font-size:10px;color:#64748b;}</style></head><body>' +
+                            '<div class="co">' + escapeHtml(getCompanyName()) + '</div>' +
+                            '<h2>Salary Dashboard Summary</h2>' +
+                            '<div class="meta">Printed: ' + escapeHtml(new Date().toLocaleString()) + '</div>' +
+                            clone.outerHTML +
+                            '<div class="foot">Built with ranz.dev</div></body></html>';
+
+                        const win = window.open('', '_blank', 'width=960,height=720');
+                        if (win) {
+                            win.document.open();
+                            win.document.write(printHtml);
+                            win.document.close();
+                            win.focus();
+                            setTimeout(function () { win.print(); }, 250);
+                            return;
+                        }
+
+                        document.body.classList.remove('thermal-print-mode');
+                        document.body.classList.add('dashboard-print-mode');
+                        window.print();
+                        setTimeout(function () {
+                            document.body.classList.remove('dashboard-print-mode');
+                        }, 500);
+                    });
+                }
+
+                // Save Cutoff & History Modals
+                function closeSaveCutoffModal() {
+                    const m = $('saveCutoffModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                }
+                if ($('saveCutoffBtn')) {
+                    $('saveCutoffBtn').addEventListener('click', function () {
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        const t = computeTotals(emp);
+                        setText('saveCutoffEmpName', emp.name);
+                        setText('saveCutoffRange', (emp.startDate || '—') + ' to ' + (emp.endDate || '—'));
+                        setText('saveCutoffTotals', t.totalHrs.toFixed(2) + ' hrs • Net ' + formatPHP(t.netPay));
+                        if ($('saveCutoffLabelInput')) $('saveCutoffLabelInput').value = '';
+                        const m = $('saveCutoffModal');
+                        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                    });
+                }
+                if ($('closeSaveCutoffModalBtn')) $('closeSaveCutoffModalBtn').addEventListener('click', closeSaveCutoffModal);
+                if ($('cancelSaveCutoffModalBtn')) $('cancelSaveCutoffModalBtn').addEventListener('click', closeSaveCutoffModal);
+
+                if ($('saveCutoffForm')) {
+                    $('saveCutoffForm').addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const emp = getActiveEmployee();
+                        if (!emp) return;
+                        const t = computeTotals(emp);
+                        const label = $('saveCutoffLabelInput') ? $('saveCutoffLabelInput').value.trim() : '';
+                        state.history = Array.isArray(state.history) ? state.history : [];
+                        state.history.unshift({
+                            id: 'hist-' + Date.now(),
+                            savedAt: new Date().toISOString(),
+                            label: label,
+                            companyName: getCompanyName(),
+                            employeeId: emp.id,
+                            employeeName: emp.name,
+                            employeeRole: emp.role || '',
+                            startDate: emp.startDate || '',
+                            endDate: emp.endDate || '',
+                            dailyRate: emp.dailyRate,
+                            regHours: emp.regHours,
+                            otRate: emp.otRate || 0,
+                            advance: emp.advance || 0,
+                            totals: t,
+                            logs: JSON.parse(JSON.stringify(emp.logs || []))
+                        });
+                        saveState();
+                        closeSaveCutoffModal();
+                        showToast('Cutoff saved to history.');
+                    });
+                }
+
+                function renderHistoryList() {
+                    const container = $('historyListContainer');
+                    if (!container) return;
+                    const emp = getActiveEmployee();
+                    const list = Array.isArray(state.history) ? state.history : [];
+                    const filtered = (historyFilterMode === 'active' && emp)
+                        ? list.filter(function (h) { return h.employeeId === emp.id; })
+                        : list;
+
+                    setText('historyFooterSummary', filtered.length + ' saved record' + (filtered.length === 1 ? '' : 's'));
+                    container.innerHTML = '';
+
+                    if (filtered.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">No saved cutoff records yet.</div>';
+                        return;
+                    }
+
+                    filtered.forEach(function (rec) {
+                        const t = rec.totals || {};
+                        const card = document.createElement('div');
+                        card.className = 'p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-3';
+                        card.innerHTML =
+                            '<div class="min-w-0">' +
+                                '<div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + escapeHtml(rec.label || (rec.employeeName + ' Cutoff')) + '</div>' +
+                                '<div class="text-xs text-slate-500 dark:text-slate-400 notranslate">' +
+                                    escapeHtml(rec.employeeName) + ' • ' + escapeHtml((rec.startDate || '—') + ' to ' + (rec.endDate || '—')) +
+                                    ' • Net ' + formatPHP(Number(t.netPay) || 0) +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-2">' +
+                                '<button type="button" data-hist-load="' + escapeHtml(rec.id) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Load</button>' +
+                                '<button type="button" data-hist-del="' + escapeHtml(rec.id) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>' +
+                            '</div>';
+                        container.appendChild(card);
+                    });
+                }
+
+                function closeHistoryModal() {
+                    const m = $('historyModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                }
+
+                if ($('openHistoryBtn')) {
+                    $('openHistoryBtn').addEventListener('click', function () {
+                        renderHistoryList();
+                        const m = $('historyModal');
+                        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                    });
+                }
+                if ($('closeHistoryModalBtn')) $('closeHistoryModalBtn').addEventListener('click', closeHistoryModal);
+                if ($('historyCloseFooterBtn')) $('historyCloseFooterBtn').addEventListener('click', closeHistoryModal);
+
+                if ($('historyFilterActiveBtn')) {
+                    $('historyFilterActiveBtn').addEventListener('click', function () {
+                        historyFilterMode = 'active';
+                        this.className = 'min-h-[36px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer transition';
+                        if ($('historyFilterAllBtn')) $('historyFilterAllBtn').className = 'min-h-[36px] px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer transition';
+                        renderHistoryList();
+                    });
+                }
+                if ($('historyFilterAllBtn')) {
+                    $('historyFilterAllBtn').addEventListener('click', function () {
+                        historyFilterMode = 'all';
+                        this.className = 'min-h-[36px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer transition';
+                        if ($('historyFilterActiveBtn')) $('historyFilterActiveBtn').className = 'min-h-[36px] px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer transition';
+                        renderHistoryList();
+                    });
+                }
+
+                if ($('historyListContainer')) {
+                    $('historyListContainer').addEventListener('click', function (e) {
+                        const loadBtn = e.target.closest('button[data-hist-load]');
+                        if (loadBtn) {
+                            const id = loadBtn.getAttribute('data-hist-load');
+                            const rec = (state.history || []).find(function (h) { return h.id === id; });
+                            if (!rec) return;
+                            const emp = state.employees.find(function (x) { return x.id === rec.employeeId; }) || getActiveEmployee();
+                            if (!emp) return;
+                            emp.startDate = rec.startDate || emp.startDate;
+                            emp.endDate = rec.endDate || emp.endDate;
+                            emp.dailyRate = Number(rec.dailyRate) || emp.dailyRate;
+                            emp.regHours = Number(rec.regHours) || emp.regHours;
+                            emp.otRate = Number(rec.otRate) || 0;
+                            emp.advance = Number(rec.advance) || 0;
+                            emp.logs = JSON.parse(JSON.stringify(rec.logs || []));
+                            state.activeId = emp.id;
+                            saveState();
+                            closeHistoryModal();
+                            renderAll();
+                            showToast('Cutoff loaded.');
+                            return;
+                        }
+                        const delBtn = e.target.closest('button[data-hist-del]');
+                        if (delBtn) {
+                            const id = delBtn.getAttribute('data-hist-del');
+                            state.history = (state.history || []).filter(function (h) { return h.id !== id; });
+                            saveState();
+                            renderHistoryList();
+                            showToast('History record removed.');
+                        }
+                    });
+                }
+
+                // 3-Dot More Menu Dropdown
+                function closeMoreMenu() {
+                    const dd = $('moreMenuDropdown');
+                    const btn = $('moreMenuBtn');
+                    if (dd) dd.classList.add('hidden');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                }
+
+                if ($('moreMenuBtn')) {
+                    $('moreMenuBtn').addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        const dd = $('moreMenuDropdown');
+                        if (!dd) return;
+                        const isHidden = dd.classList.contains('hidden');
+                        dd.classList.toggle('hidden', !isHidden);
+                        this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                    });
+                }
+
+                document.addEventListener('click', function (e) {
+                    const dd = $('moreMenuDropdown');
+                    const btn = $('moreMenuBtn');
+                    if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && btn && !btn.contains(e.target)) {
+                        closeMoreMenu();
+                    }
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        closeMoreMenu();
+                        closeEmpModal();
+                        closeConfirm();
+                        closeDashboardModal();
+                        closeSaveCutoffModal();
+                        closeHistoryModal();
+                        closeThermalModal();
+                        if (currentSession && currentSession.role) {
+                            closeLoginGate();
+                        }
+                    }
+                });
+
+                // Backup Export / Import
+                if ($('exportBackupBtn')) {
+                    $('exportBackupBtn').addEventListener('click', function () {
+                        closeMoreMenu();
+                        try {
+                            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'dtr-backup-' + toIsoDate(new Date()) + '.json';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                            showToast('Backup saved.');
+                        } catch (e) {
+                            showToast('Failed to export backup.');
+                        }
+                    });
+                }
+
+                if ($('importBackupBtn') && $('backupFileInput')) {
+                    $('importBackupBtn').addEventListener('click', function () {
+                        closeMoreMenu();
+                        $('backupFileInput').click();
+                    });
+                    $('backupFileInput').addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function () {
+                            try {
+                                const parsed = JSON.parse(String(reader.result || ''));
+                                if (!parsed || !Array.isArray(parsed.employees) || parsed.employees.length === 0) {
+                                    showToast('Invalid backup file.');
+                                    return;
+                                }
+                                state = {
+                                    companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
+                                        ? parsed.companyName.trim()
+                                        : DEFAULT_COMPANY_NAME,
+                                    employees: parsed.employees.map(normalizeEmployee),
+                                    activeId: parsed.activeId || parsed.employees[0].id,
+                                    history: Array.isArray(parsed.history) ? parsed.history : [],
+                                    lastSavedAt: new Date().toISOString()
+                                };
+                                saveState();
+                                renderAll();
+                                showToast('Backup restored.');
+                            } catch (err) {
+                                showToast('Error reading backup file.');
+                            }
+                        };
+                        reader.readAsText(file);
+                        e.target.value = '';
+                    });
+                }
+
+                // Print 8.5 x 13-inch DTR
+                if ($('printBtn')) {
+                    $('printBtn').addEventListener('click', function () {
+                        closeMoreMenu();
+                        document.body.classList.remove('thermal-print-mode', 'dashboard-print-mode');
+                        window.print();
+                    });
+                }
+
+                // Thermal Slip Preview & Print (80mm default, 58mm option)
+                function updateThermalWidthButtons() {
+                    const b80 = $('thermal80Btn');
+                    const b58 = $('thermal58Btn');
+                    if (b80) {
+                        b80.className = thermalWidth === '80'
+                            ? 'min-h-[32px] px-2.5 py-1 rounded-md bg-blue-600 text-white cursor-pointer transition'
+                            : 'min-h-[32px] px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 cursor-pointer transition';
+                    }
+                    if (b58) {
+                        b58.className = thermalWidth === '58'
+                            ? 'min-h-[32px] px-2.5 py-1 rounded-md bg-blue-600 text-white cursor-pointer transition'
+                            : 'min-h-[32px] px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 cursor-pointer transition';
+                    }
+                }
+
+                function renderThermalSlip() {
+                    const emp = getActiveEmployee();
+                    const paper = $('thermalSlipPaper');
+                    if (!emp || !paper) return;
+
+                    const regLimit = (Number(emp.regHours) > 0) ? Number(emp.regHours) : 14;
+                    const dailyRate = Math.max(0, Number(emp.dailyRate) || 0);
+                    const hourlyRate = dailyRate / regLimit;
+                    const customOtRate = Math.max(0, Number(emp.otRate) || 0);
+                    const adv = Math.max(0, Number(emp.advance) || 0);
+
+                    let daysWorked = 0;
+                    let sumTotalHrs = 0, sumRegHrs = 0, sumOtHrs = 0;
+                    let sumBasePay = 0, sumOtPay = 0, sumGrossPay = 0;
+
+                    const detailRows = [];
+                    (emp.logs || []).forEach(function (log) {
+                        const m = computeLog(log, emp);
+                        if (!m.worked) return;
+
+                        daysWorked++;
+                        const dt = DAY_TYPES[log.dayType] || DAY_TYPES.regular;
+                        const basePay = m.regHrs * hourlyRate * dt.mult;
+                        const otPay = customOtRate > 0
+                            ? (m.otHrs * customOtRate)
+                            : (m.otHrs * hourlyRate * dt.mult * 1.25);
+
+                        sumTotalHrs += m.totalHrs;
+                        sumRegHrs += m.regHrs;
+                        sumOtHrs += m.otHrs;
+                        sumBasePay += basePay;
+                        sumOtPay += otPay;
+                        sumGrossPay += m.pay;
+
+                        const shortDate = (log.date || '').slice(5) || '—';
+                        const tag = log.dayType === 'holiday' ? ' [RH]' : log.dayType === 'special' ? ' [SNW]' : '';
+                        const extra = [];
+                        if (m.otHrs > 0) extra.push('OT:' + m.otHrs.toFixed(1) + 'h');
+
+                        detailRows.push(
+                            '<div style="margin-bottom:4px;">' +
+                                '<div class="thermal-row" style="font-weight:bold;">' +
+                                    '<span>' + escapeHtml(shortDate + tag) + ' (' + m.totalHrs.toFixed(2) + 'h)</span>' +
+                                    '<span>' + formatPHP(m.pay) + '</span>' +
+                                '</div>' +
+                                '<div class="thermal-row" style="font-size:10px;opacity:0.9;">' +
+                                    '<span>' + escapeHtml((log.timeIn || '') + '-' + (log.timeOut || '')) + '</span>' +
+                                    '<span>' + (extra.length ? extra.join(' ') : 'Reg') + '</span>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    });
+
+                    const netPay = sumGrossPay - adv;
+
+                    paper.className = 'thermal-receipt notranslate ' + (thermalWidth === '80' ? 'w-80' : 'w-58');
+                    paper.innerHTML =
+                        '<div style="text-align:center;font-weight:bold;font-size:11px;">' + escapeHtml(getCompanyName()) + '</div>' +
+                        '<div style="text-align:center;font-weight:bold;">DTR PAYSLIP SUMMARY</div>' +
+                        '<div style="text-align:center;font-size:10px;">' + escapeHtml((emp.startDate || '—') + ' to ' + (emp.endDate || '—')) + '</div>' +
+                        '<div class="thermal-line"></div>' +
+                        '<div class="thermal-row"><span>Employee:</span><strong>' + escapeHtml(emp.name) + '</strong></div>' +
+                        (emp.role ? '<div class="thermal-row"><span>Role:</span><span>' + escapeHtml(emp.role) + '</span></div>' : '') +
+                        '<div class="thermal-row"><span>Rate/Day:</span><span>' + formatPHP(dailyRate) + '</span></div>' +
+                        '<div class="thermal-row"><span>Hourly (' + regLimit + 'h):</span><span>' + formatPHP(hourlyRate) + '/hr</span></div>' +
+                        '<div class="thermal-line"></div>' +
+                        '<div style="text-align:center;font-weight:bold;font-size:10px;margin-bottom:4px;">ATTENDANCE DETAILS (' + daysWorked + ' DAYS)</div>' +
+                        (detailRows.length ? detailRows.join('') : '<div style="text-align:center;font-size:10px;">No attendance recorded.</div>') +
+                        '<div class="thermal-line"></div>' +
+                        '<div style="text-align:center;font-weight:bold;font-size:10px;margin-bottom:2px;">HOURS SUMMARY</div>' +
+                        '<div class="thermal-row"><span>Total Hours:</span><span>' + sumTotalHrs.toFixed(2) + ' h</span></div>' +
+                        '<div class="thermal-row"><span>Regular Hours:</span><span>' + sumRegHrs.toFixed(2) + ' h</span></div>' +
+                        '<div class="thermal-row"><span>OT Hours:</span><span>' + sumOtHrs.toFixed(2) + ' h</span></div>' +
+                        '<div class="thermal-line"></div>' +
+                        '<div style="text-align:center;font-weight:bold;font-size:10px;margin-bottom:2px;">COMPUTATION</div>' +
+                        '<div class="thermal-row"><span>Regular Pay:</span><span>' + formatPHP(sumBasePay) + '</span></div>' +
+                        (sumOtPay > 0 ? '<div class="thermal-row"><span>OT Pay (' + (customOtRate > 0 ? formatPHP(customOtRate) + '/h' : '1.25x') + '):</span><span>+' + formatPHP(sumOtPay) + '</span></div>' : '') +
+                        '<div class="thermal-row" style="font-weight:bold;margin-top:2px;"><span>Gross Pay:</span><span>' + formatPHP(sumGrossPay) + '</span></div>' +
+                        '<div class="thermal-row"><span>Advance/Bali:</span><span>-' + formatPHP(adv) + '</span></div>' +
+                        '<div class="thermal-line"></div>' +
+                        '<div class="thermal-row" style="font-size:14px;font-weight:bold;"><span>NET PAY:</span><span>' + formatPHP(netPay) + '</span></div>' +
+                        '<div class="thermal-line"></div>' +
+                        '<div style="text-align:center;margin-top:18px;">______________________</div>' +
+                        '<div style="text-align:center;font-size:10px;">Received by / Signature</div>' +
+                        '<div style="text-align:center;font-size:9px;margin-top:10px;">Built with ranz.dev</div>';
+                }
+
+                function closeThermalModal() {
+                    const m = $('thermalModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                    document.body.classList.remove('thermal-print-mode');
+                }
+
+                if ($('openThermalBtn')) {
+                    $('openThermalBtn').addEventListener('click', function () {
+                        closeMoreMenu();
+                        openThermalModal();
+                    });
+                }
+                if ($('thermal80Btn')) {
+                    $('thermal80Btn').addEventListener('click', function () {
+                        thermalWidth = '80';
+                        updateThermalWidthButtons();
+                        renderThermalSlip();
+                    });
+                }
+                if ($('thermal58Btn')) {
+                    $('thermal58Btn').addEventListener('click', function () {
+                        thermalWidth = '58';
+                        updateThermalWidthButtons();
+                        renderThermalSlip();
+                    });
+                }
+                if ($('closeThermalBtn')) $('closeThermalBtn').addEventListener('click', closeThermalModal);
+                if ($('cancelThermalBtn')) $('cancelThermalBtn').addEventListener('click', closeThermalModal);
+
+                if ($('printThermalBtn')) {
+                    $('printThermalBtn').addEventListener('click', function () {
+                        renderThermalSlip();
+                        document.body.classList.remove('dashboard-print-mode');
+                        document.body.classList.add('thermal-print-mode');
+                        window.print();
+                        setTimeout(function () {
+                            document.body.classList.remove('thermal-print-mode');
+                        }, 500);
+                    });
+                }
+
+                // Initial Load & Render
+                loadState();
+                loadSession();
+                renderAll();
+                if (!currentSession.role) {
+                    openLoginGate('manager');
+                }
+            } catch (err) {
+                console.error('DTR Tracker initialization error:', err);
+            }
+        });
+    </script>
+</body>
+</html>
