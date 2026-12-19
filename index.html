@@ -244,6 +244,14 @@
                     <span>Switch Login</span>
                 </button>
 
+                <button id="openPinDashboardBtn" type="button"
+                    class="h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Employee PINs</span>
+                </button>
+
                 <button id="openDashboardBtn" type="button"
                     class="h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -630,6 +638,52 @@
         </div>
     </div>
 
+    <!-- Employee PIN Codes Management Dashboard Modal (Manager Only) -->
+    <div id="pinDashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Store Access Control</div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Employee PIN Codes Dashboard</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Store Email: <strong id="pinDashStoreEmail" class="text-slate-700 dark:text-slate-200">—</strong> • Set a unique 4-digit PIN for each employee.</p>
+                </div>
+                <button type="button" id="closePinDashBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Employees use their own 4-digit PIN to log in (view-only).</span>
+                    <button type="button" id="generateAllPinsBtn"
+                        class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm">
+                        Auto-Generate All PINs
+                    </button>
+                </div>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-2.5 px-3">Employee</th>
+                                <th class="py-2.5 px-3">Role</th>
+                                <th class="py-2.5 px-3 w-[160px] text-center">4-Digit PIN</th>
+                                <th class="py-2.5 px-3 w-[110px] text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pinDashTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+                <button type="button" id="copyAllPinsBtn"
+                    class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm">
+                    Copy All PINs
+                </button>
+                <button type="button" id="closePinDashFooterBtn"
+                    class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Salary Dashboard Modal -->
     <div id="dashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
@@ -811,7 +865,7 @@
                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 notranslate">DTR Cloud</span>
                 </div>
                 <h2 class="text-xl font-extrabold tracking-tight">Sign in to Workspace</h2>
-                <p class="text-xs text-slate-300">Use your Personal Code to sync with Supabase, or sign up with your email to get 4-digit Manager &amp; Employee codes.</p>
+                <p class="text-xs text-slate-300">One email signs up the entire store. Managers assign individual 4-digit PINs per employee inside the Employee PINs dashboard.</p>
             </div>
 
             <div class="p-6 space-y-4">
@@ -871,45 +925,22 @@
                     </button>
                 </form>
 
-                <!-- Sign Up / Register New Store Form -->
+                <!-- Sign Up / Register Manager Account (Email & Password only) -->
                 <form id="signupForm" class="hidden space-y-3">
                     <div class="space-y-1">
                         <label for="signupEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Email Address</label>
-                        <input id="signupEmailInput" type="email" required placeholder="you@email.com"
-                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input id="signupEmailInput" type="email" required placeholder="manager@store.com"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div class="space-y-1">
-                        <label for="signupStoreName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Company Name</label>
-                        <input id="signupStoreName" type="text" required placeholder="e.g., Juan Grocery Store"
-                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div class="space-y-1">
-                        <label for="signupStoreCode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Code</label>
-                        <div class="flex gap-2">
-                            <input id="signupStoreCode" type="text" required placeholder="Auto-generated"
-                                class="min-h-[42px] flex-1 px-3.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/30 text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 notranslate focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button id="regenStoreCodeBtn" type="button"
-                                class="min-h-[42px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap">
-                                New
-                            </button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="space-y-1">
-                            <label for="signupManagerCode" class="block text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Manager 4-Digit</label>
-                            <input id="signupManagerCode" type="text" readonly
-                                class="min-h-[42px] w-full px-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/30 text-center text-base font-extrabold tracking-widest text-blue-700 dark:text-blue-300 notranslate">
-                        </div>
-                        <div class="space-y-1">
-                            <label for="signupEmployeeCode" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Employee 4-Digit</label>
-                            <input id="signupEmployeeCode" type="text" readonly
-                                class="min-h-[42px] w-full px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 text-center text-base font-extrabold tracking-widest text-emerald-700 dark:text-emerald-300 notranslate">
-                        </div>
+                        <label for="signupPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Password</label>
+                        <input id="signupPasswordInput" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <p id="signupErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
                     <button type="submit"
                         class="min-h-[44px] w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
-                        Sign Up &amp; Copy Codes
+                        Create Manager Account
                     </button>
                 </form>
 
@@ -1254,14 +1285,6 @@
                     } catch (e) {}
                 }
 
-                function refreshSignupCodes() {
-                    const mgr = generate4DigitPin();
-                    let emp = generate4DigitPin();
-                    if (emp === mgr) emp = generate4DigitPin();
-                    if ($('signupManagerCode')) $('signupManagerCode').value = mgr;
-                    if ($('signupEmployeeCode')) $('signupEmployeeCode').value = emp;
-                }
-
                 function openLoginGate(defaultTab) {
                     const modal = $('loginGateModal');
                     const errEl = $('loginErrorMsg');
@@ -1272,12 +1295,7 @@
                     if (sErrEl) { sErrEl.textContent = ''; sErrEl.classList.add('hidden'); }
                     if ($('managerPinInput')) $('managerPinInput').value = '';
                     if ($('employeeAccessCodeInput')) $('employeeAccessCodeInput').value = '';
-                    if ($('signupStoreCode') && !$('signupStoreCode').value) {
-                        $('signupStoreCode').value = generateUniqueStoreCode($('signupStoreName') ? $('signupStoreName').value : 'STORE');
-                    }
-                    if ($('signupManagerCode') && !$('signupManagerCode').value) {
-                        refreshSignupCodes();
-                    }
+                    if ($('signupPasswordInput')) $('signupPasswordInput').value = '';
                     if ($('storeCodeInput')) {
                         try {
                             $('storeCodeInput').value = localStorage.getItem(STORE_CODE_KEY) || '';
@@ -1351,6 +1369,7 @@
 
                     const lockIds = [
                         'companyNameInput', 'openAddEmpBtn', 'editActiveEmpBtn', 'deleteActiveEmpBtn',
+                        'openPinDashboardBtn',
                         'empDailyRate', 'empRegHours', 'empOtRate', 'empAdvance',
                         'empStartDate', 'empEndDate', 'applyCutoffBtn', 'addDayBtn', 'fillSampleBtn',
                         'saveCutoffBtn', 'exportBackupBtn', 'importBackupBtn'
@@ -1377,99 +1396,57 @@
                 if ($('tabSignup')) {
                     $('tabSignup').addEventListener('click', function () {
                         setLoginTab('signup');
-                        if ($('signupStoreCode') && !$('signupStoreCode').value) {
-                            $('signupStoreCode').value = generateUniqueStoreCode($('signupStoreName') ? $('signupStoreName').value : 'STORE');
-                        }
-                        refreshSignupCodes();
-                    });
-                }
-                if ($('regenStoreCodeBtn')) {
-                    $('regenStoreCodeBtn').addEventListener('click', function () {
-                        const name = $('signupStoreName') ? $('signupStoreName').value : 'STORE';
-                        if ($('signupStoreCode')) $('signupStoreCode').value = generateUniqueStoreCode(name);
-                        refreshSignupCodes();
-                    });
-                }
-                if ($('signupStoreName')) {
-                    $('signupStoreName').addEventListener('input', function () {
-                        if ($('signupStoreCode')) {
-                            $('signupStoreCode').value = generateUniqueStoreCode(this.value);
-                        }
                     });
                 }
                 if ($('signupForm')) {
                     $('signupForm').addEventListener('submit', async function (e) {
                         e.preventDefault();
                         const email = $('signupEmailInput') ? $('signupEmailInput').value.trim() : '';
-                        const storeName = $('signupStoreName') ? $('signupStoreName').value.trim() : '';
-                        const storeCode = normalizeCode($('signupStoreCode') ? $('signupStoreCode').value : '') || generateUniqueStoreCode(storeName);
-                        const managerCode = ($('signupManagerCode') ? $('signupManagerCode').value.trim() : '') || generate4DigitPin();
-                        const employeeCode = ($('signupEmployeeCode') ? $('signupEmployeeCode').value.trim() : '') || generate4DigitPin();
+                        const password = $('signupPasswordInput') ? $('signupPasswordInput').value : '';
                         const errEl = $('signupErrorMsg');
-                        if (!email || !storeName) {
+                        if (!email || password.length < 6) {
                             if (errEl) {
-                                errEl.textContent = 'Please enter both Email Address and Store Name.';
+                                errEl.textContent = 'Please enter a valid email and a password (at least 6 characters).';
                                 errEl.classList.remove('hidden');
                             }
                             return;
                         }
                         if (errEl) errEl.classList.add('hidden');
 
-                        const existing = await pullFromSupabase(storeCode);
-                        if (existing) {
-                            if (errEl) {
-                                errEl.textContent = 'Personal Code ' + storeCode + ' is already taken. Click "New".';
-                                errEl.classList.remove('hidden');
+                        if (hasSupabaseConfig()) {
+                            try {
+                                const authRes = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/signup', {
+                                    method: 'POST',
+                                    headers: {
+                                        apikey: SUPABASE_ANON_KEY,
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({ email: email, password: password })
+                                });
+                                const authData = await authRes.json();
+                                if (!authRes.ok) {
+                                    if (errEl) {
+                                        errEl.textContent = (authData && (authData.msg || authData.error_description || authData.error)) || 'Sign up failed.';
+                                        errEl.classList.remove('hidden');
+                                    }
+                                    return;
+                                }
+                            } catch (err) {
+                                if (errEl) {
+                                    errEl.textContent = 'Unable to connect to Supabase Auth.';
+                                    errEl.classList.remove('hidden');
+                                }
+                                return;
                             }
-                            return;
                         }
 
-                        const c = getDefaultCutoff();
-                        state = {
-                            companyName: storeName,
-                            email: email,
-                            employeeCode: employeeCode,
-                            employees: [
-                                {
-                                    id: 'emp-' + Date.now(),
-                                    name: 'Sample Employee',
-                                    role: 'Staff',
-                                    accessCode: employeeCode,
-                                    dailyRate: 750,
-                                    regHours: 14,
-                                    otRate: 0,
-                                    advance: 0,
-                                    startDate: c.start,
-                                    endDate: c.end,
-                                    logs: createSampleLogs(c.start, false)
-                                }
-                            ],
-                            activeId: null,
-                            history: [],
-                            lastSavedAt: new Date().toISOString()
-                        };
-                        state.activeId = state.employees[0].id;
-
-                        try {
-                            localStorage.setItem(STORE_CODE_KEY, storeCode);
-                            localStorage.setItem(MANAGER_PIN_KEY, managerCode);
-                            localStorage.setItem(EMPLOYEE_PIN_KEY, employeeCode);
-                        } catch (err) {}
-                        if ($('storeCodeInput')) $('storeCodeInput').value = storeCode;
-
+                        state.email = email;
                         saveSession('manager', null);
                         saveState();
                         closeLoginGate();
                         renderAll();
                         await syncToSupabase();
-
-                        const summary = [
-                            storeName + ' (' + email + ')',
-                            'Personal Code: ' + storeCode,
-                            'Manager 4-Digit Code: ' + managerCode,
-                            'Employee 4-Digit Code: ' + employeeCode
-                        ].join('\n');
-                        copyText(summary, 'Codes copied! Mgr: ' + managerCode + ' | Emp: ' + employeeCode);
+                        showToast('Manager account created for ' + email);
                     });
                 }
                 if ($('switchRoleBtn')) {
@@ -2119,6 +2096,96 @@
                     updateDashboardTotalsFooter(gDays, gTotal, gReg, gOt, gGross, gAdv, gNet);
                 }
 
+                // Employee PIN Codes Management Dashboard
+                function renderPinDashboardModal() {
+                    const tbody = $('pinDashTableBody');
+                    if (!tbody) return;
+                    setText('pinDashStoreEmail', state.email || 'Not set (offline mode)');
+                    tbody.innerHTML = '';
+
+                    state.employees.forEach(function (emp) {
+                        const pin = emp.accessCode ? String(emp.accessCode) : '';
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
+                        tr.innerHTML =
+                            '<td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">' + escapeHtml(emp.name) + '</td>' +
+                            '<td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">' + escapeHtml(emp.role || '—') + '</td>' +
+                            '<td class="py-2.5 px-3 text-center">' +
+                                '<input type="text" inputmode="numeric" maxlength="4" data-pin-emp="' + escapeHtml(emp.id) + '" value="' + escapeHtml(pin) + '" placeholder="0000" ' +
+                                'class="h-10 w-28 px-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-extrabold tracking-widest text-blue-700 dark:text-blue-300 notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                            '</td>' +
+                            '<td class="py-2.5 px-3 text-right">' +
+                                '<button type="button" data-pin-gen="' + escapeHtml(emp.id) + '" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer">New PIN</button>' +
+                            '</td>';
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                function openPinDashboardModal() {
+                    if (!isManager()) {
+                        showToast('Manager access required.');
+                        return;
+                    }
+                    renderPinDashboardModal();
+                    const m = $('pinDashboardModal');
+                    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                }
+
+                function closePinDashboardModal() {
+                    const m = $('pinDashboardModal');
+                    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                }
+
+                if ($('openPinDashboardBtn')) $('openPinDashboardBtn').addEventListener('click', openPinDashboardModal);
+                if ($('closePinDashBtn')) $('closePinDashBtn').addEventListener('click', closePinDashboardModal);
+                if ($('closePinDashFooterBtn')) $('closePinDashFooterBtn').addEventListener('click', closePinDashboardModal);
+
+                const pinDashBody = $('pinDashTableBody');
+                if (pinDashBody) {
+                    pinDashBody.addEventListener('input', function (e) {
+                        const inp = e.target.closest('input[data-pin-emp]');
+                        if (!inp) return;
+                        const empId = inp.getAttribute('data-pin-emp');
+                        const emp = state.employees.find(function (x) { return x.id === empId; });
+                        if (!emp) return;
+                        emp.accessCode = inp.value.replace(/\D/g, '').slice(0, 4);
+                        inp.value = emp.accessCode;
+                        saveState();
+                    });
+                    pinDashBody.addEventListener('click', function (e) {
+                        const btn = e.target.closest('button[data-pin-gen]');
+                        if (!btn) return;
+                        const empId = btn.getAttribute('data-pin-gen');
+                        const emp = state.employees.find(function (x) { return x.id === empId; });
+                        if (!emp) return;
+                        emp.accessCode = generate4DigitPin();
+                        saveState();
+                        renderPinDashboardModal();
+                        showToast('New PIN generated for ' + emp.name + '.');
+                    });
+                }
+
+                if ($('generateAllPinsBtn')) {
+                    $('generateAllPinsBtn').addEventListener('click', function () {
+                        state.employees.forEach(function (emp) {
+                            emp.accessCode = generate4DigitPin();
+                        });
+                        saveState();
+                        renderPinDashboardModal();
+                        showToast('All employee PINs generated.');
+                    });
+                }
+
+                if ($('copyAllPinsBtn')) {
+                    $('copyAllPinsBtn').addEventListener('click', function () {
+                        const lines = [getCompanyName() + ' - Employee Login PINs', 'Personal Code: ' + getStoreCode(), ''];
+                        state.employees.forEach(function (emp) {
+                            lines.push(emp.name + ': ' + (emp.accessCode || 'Not set'));
+                        });
+                        copyText(lines.join('\n'), 'All employee PINs copied!');
+                    });
+                }
+
                 function openDashboardModal() {
                     renderDashboardModal();
                     const m = $('dashboardModal');
@@ -2687,6 +2754,7 @@
                         closeMoreMenu();
                         closeEmpModal();
                         closeConfirm();
+                        closePinDashboardModal();
                         closeDashboardModal();
                         closeSaveCutoffModal();
                         closeHistoryModal();
