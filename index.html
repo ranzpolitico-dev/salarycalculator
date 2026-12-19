@@ -799,7 +799,7 @@
         </div>
     </div>
 
-    <!-- Dual Login Gate Modal (Manager & Employee) -->
+    <!-- Dual Login Gate Modal (Manager, Employee & Sign Up) -->
     <div id="loginGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
             <div class="px-6 pt-6 pb-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-2">
@@ -811,19 +811,19 @@
                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 notranslate">DTR Cloud</span>
                 </div>
                 <h2 class="text-xl font-extrabold tracking-tight">Sign in to Workspace</h2>
-                <p class="text-xs text-slate-300">Use your Store Code to sync with Supabase, then sign in as Manager or Employee.</p>
+                <p class="text-xs text-slate-300">Use your Personal Code to sync with Supabase, or sign up with your email to get 4-digit Manager &amp; Employee codes.</p>
             </div>
 
             <div class="p-6 space-y-4">
-                <!-- Unique Store / Workspace Code -->
-                <div class="space-y-1">
-                    <label for="storeCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Workspace Code</label>
+                <!-- Personal Code -->
+                <div id="storeCodeGroup" class="space-y-1">
+                    <label for="storeCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Code</label>
                     <input id="storeCodeInput" type="text" placeholder="e.g., LJVG-2026"
                         class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
-                <!-- Dual Login Mode Tabs -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+                <!-- 3-Way Auth Mode Tabs -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
                     <button id="tabManagerLogin" type="button"
                         class="h-10 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer transition shadow-xs">
                         Manager
@@ -832,14 +832,18 @@
                         class="h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition">
                         Employee
                     </button>
+                    <button id="tabSignup" type="button"
+                        class="h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition">
+                        Sign Up
+                    </button>
                 </div>
 
                 <!-- Manager Login Form -->
                 <form id="managerLoginForm" class="space-y-3">
                     <div class="space-y-1">
-                        <label for="managerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Manager PIN</label>
-                        <input id="managerPinInput" type="password" inputmode="numeric" required placeholder="Default: 1234"
-                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <label for="managerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Digit Manager Code</label>
+                        <input id="managerPinInput" type="password" inputmode="numeric" maxlength="4" required placeholder="e.g., 1234"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold tracking-widest text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
                     <button type="submit"
@@ -856,13 +860,56 @@
                             class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
                     </div>
                     <div class="space-y-1">
-                        <label for="employeeAccessCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Employee Unique Code (optional)</label>
-                        <input id="employeeAccessCodeInput" type="text" placeholder="Leave blank if no code set"
-                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold uppercase text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <label for="employeeAccessCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Digit Employee Code</label>
+                        <input id="employeeAccessCodeInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit code"
+                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold tracking-widest text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
+                    <p id="empLoginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
                     <button type="submit"
                         class="min-h-[44px] w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
                         Continue as Employee (View Only)
+                    </button>
+                </form>
+
+                <!-- Sign Up / Register New Store Form -->
+                <form id="signupForm" class="hidden space-y-3">
+                    <div class="space-y-1">
+                        <label for="signupEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Email Address</label>
+                        <input id="signupEmailInput" type="email" required placeholder="you@email.com"
+                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="signupStoreName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Company Name</label>
+                        <input id="signupStoreName" type="text" required placeholder="e.g., Juan Grocery Store"
+                            class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="signupStoreCode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Code</label>
+                        <div class="flex gap-2">
+                            <input id="signupStoreCode" type="text" required placeholder="Auto-generated"
+                                class="min-h-[42px] flex-1 px-3.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/30 text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 notranslate focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button id="regenStoreCodeBtn" type="button"
+                                class="min-h-[42px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap">
+                                New
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="space-y-1">
+                            <label for="signupManagerCode" class="block text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Manager 4-Digit</label>
+                            <input id="signupManagerCode" type="text" readonly
+                                class="min-h-[42px] w-full px-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/30 text-center text-base font-extrabold tracking-widest text-blue-700 dark:text-blue-300 notranslate">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="signupEmployeeCode" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Employee 4-Digit</label>
+                            <input id="signupEmployeeCode" type="text" readonly
+                                class="min-h-[42px] w-full px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 text-center text-base font-extrabold tracking-widest text-emerald-700 dark:text-emerald-300 notranslate">
+                        </div>
+                    </div>
+                    <p id="signupErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
+                    <button type="submit"
+                        class="min-h-[44px] w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
+                        Sign Up &amp; Copy Codes
                     </button>
                 </form>
 
@@ -893,13 +940,14 @@
                 const THEME_KEY = 'ph_multi_dtr_theme_v2';
                 const SESSION_KEY = 'ph_multi_dtr_session_v1';
                 const MANAGER_PIN_KEY = 'ph_multi_dtr_mgr_pin_v1';
+                const EMPLOYEE_PIN_KEY = 'ph_multi_dtr_emp_pin_v1';
                 const STORE_CODE_KEY = 'ph_multi_dtr_store_code_v1';
                 const DEFAULT_MANAGER_PIN = '1234';
                 const DEFAULT_COMPANY_NAME = 'Leony & Joel Vegetable and Grocery Store';
 
                 // Replace with your Supabase Project URL and Anon Key
-                const SUPABASE_URL = 'https://dpfvpdyiymcpjzhqxsbo.supabase.co/rest/v1/';
-                const SUPABASE_ANON_KEY = 'sb_publishable_3CGXpQeoBmHm8AIxvw--lQ_zr6HE3Yz';
+                const SUPABASE_URL = '';
+                const SUPABASE_ANON_KEY = '';
                 const SUPABASE_TABLE = 'dtr_workspaces';
 
                 const DAY_TYPES = {
@@ -910,6 +958,17 @@
 
                 function normalizeCode(val) {
                     return String(val || '').trim().toUpperCase().replace(/\s+/g, '-');
+                }
+
+                function generateUniqueStoreCode(storeName) {
+                    const letters = String(storeName || 'STORE').toUpperCase().replace(/[^A-Z]/g, '');
+                    const prefix = (letters.slice(0, 4) || 'STOR');
+                    const num = Math.floor(1000 + Math.random() * 9000);
+                    return prefix + '-' + num;
+                }
+
+                function generate4DigitPin() {
+                    return String(Math.floor(1000 + Math.random() * 9000));
                 }
 
                 function getStoreCode() {
@@ -1106,6 +1165,8 @@
                     const c = getDefaultCutoff();
                     return {
                         companyName: DEFAULT_COMPANY_NAME,
+                        email: '',
+                        employeeCode: '',
                         employees: [
                             {
                                 id: 'emp-juan',
@@ -1167,6 +1228,14 @@
                     }
                 }
 
+                function getEmployeePin() {
+                    try {
+                        return (state && state.employeeCode) ? String(state.employeeCode) : (localStorage.getItem(EMPLOYEE_PIN_KEY) || '');
+                    } catch (e) {
+                        return (state && state.employeeCode) ? String(state.employeeCode) : '';
+                    }
+                }
+
                 function saveSession(role, employeeId) {
                     currentSession = { role: role, employeeId: employeeId || null };
                     try {
@@ -1185,12 +1254,30 @@
                     } catch (e) {}
                 }
 
+                function refreshSignupCodes() {
+                    const mgr = generate4DigitPin();
+                    let emp = generate4DigitPin();
+                    if (emp === mgr) emp = generate4DigitPin();
+                    if ($('signupManagerCode')) $('signupManagerCode').value = mgr;
+                    if ($('signupEmployeeCode')) $('signupEmployeeCode').value = emp;
+                }
+
                 function openLoginGate(defaultTab) {
                     const modal = $('loginGateModal');
                     const errEl = $('loginErrorMsg');
+                    const eErrEl = $('empLoginErrorMsg');
+                    const sErrEl = $('signupErrorMsg');
                     if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+                    if (eErrEl) { eErrEl.textContent = ''; eErrEl.classList.add('hidden'); }
+                    if (sErrEl) { sErrEl.textContent = ''; sErrEl.classList.add('hidden'); }
                     if ($('managerPinInput')) $('managerPinInput').value = '';
                     if ($('employeeAccessCodeInput')) $('employeeAccessCodeInput').value = '';
+                    if ($('signupStoreCode') && !$('signupStoreCode').value) {
+                        $('signupStoreCode').value = generateUniqueStoreCode($('signupStoreName') ? $('signupStoreName').value : 'STORE');
+                    }
+                    if ($('signupManagerCode') && !$('signupManagerCode').value) {
+                        refreshSignupCodes();
+                    }
                     if ($('storeCodeInput')) {
                         try {
                             $('storeCodeInput').value = localStorage.getItem(STORE_CODE_KEY) || '';
@@ -1219,22 +1306,35 @@
 
                 function setLoginTab(tab) {
                     const isMgr = tab === 'manager';
+                    const isEmp = tab === 'employee';
+                    const isUp = tab === 'signup';
                     const tabMgr = $('tabManagerLogin');
                     const tabEmp = $('tabEmployeeLogin');
+                    const tabUp = $('tabSignup');
                     const formMgr = $('managerLoginForm');
                     const formEmp = $('employeeLoginForm');
+                    const formUp = $('signupForm');
+                    const storeGroup = $('storeCodeGroup');
+
                     if (tabMgr) {
                         tabMgr.className = isMgr
-                            ? 'h-10 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer transition'
-                            : 'h-10 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
+                            ? 'h-10 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer transition shadow-xs'
+                            : 'h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
                     }
                     if (tabEmp) {
-                        tabEmp.className = !isMgr
-                            ? 'h-10 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer transition'
-                            : 'h-10 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
+                        tabEmp.className = isEmp
+                            ? 'h-10 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer transition shadow-xs'
+                            : 'h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
+                    }
+                    if (tabUp) {
+                        tabUp.className = isUp
+                            ? 'h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer transition shadow-xs'
+                            : 'h-10 rounded-xl text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition';
                     }
                     if (formMgr) formMgr.classList.toggle('hidden', !isMgr);
-                    if (formEmp) formEmp.classList.toggle('hidden', isMgr);
+                    if (formEmp) formEmp.classList.toggle('hidden', !isEmp);
+                    if (formUp) formUp.classList.toggle('hidden', !isUp);
+                    if (storeGroup) storeGroup.classList.toggle('hidden', isUp);
                 }
 
                 function applyRolePermissions() {
@@ -1274,6 +1374,104 @@
 
                 if ($('tabManagerLogin')) $('tabManagerLogin').addEventListener('click', function () { setLoginTab('manager'); });
                 if ($('tabEmployeeLogin')) $('tabEmployeeLogin').addEventListener('click', function () { setLoginTab('employee'); });
+                if ($('tabSignup')) {
+                    $('tabSignup').addEventListener('click', function () {
+                        setLoginTab('signup');
+                        if ($('signupStoreCode') && !$('signupStoreCode').value) {
+                            $('signupStoreCode').value = generateUniqueStoreCode($('signupStoreName') ? $('signupStoreName').value : 'STORE');
+                        }
+                        refreshSignupCodes();
+                    });
+                }
+                if ($('regenStoreCodeBtn')) {
+                    $('regenStoreCodeBtn').addEventListener('click', function () {
+                        const name = $('signupStoreName') ? $('signupStoreName').value : 'STORE';
+                        if ($('signupStoreCode')) $('signupStoreCode').value = generateUniqueStoreCode(name);
+                        refreshSignupCodes();
+                    });
+                }
+                if ($('signupStoreName')) {
+                    $('signupStoreName').addEventListener('input', function () {
+                        if ($('signupStoreCode')) {
+                            $('signupStoreCode').value = generateUniqueStoreCode(this.value);
+                        }
+                    });
+                }
+                if ($('signupForm')) {
+                    $('signupForm').addEventListener('submit', async function (e) {
+                        e.preventDefault();
+                        const email = $('signupEmailInput') ? $('signupEmailInput').value.trim() : '';
+                        const storeName = $('signupStoreName') ? $('signupStoreName').value.trim() : '';
+                        const storeCode = normalizeCode($('signupStoreCode') ? $('signupStoreCode').value : '') || generateUniqueStoreCode(storeName);
+                        const managerCode = ($('signupManagerCode') ? $('signupManagerCode').value.trim() : '') || generate4DigitPin();
+                        const employeeCode = ($('signupEmployeeCode') ? $('signupEmployeeCode').value.trim() : '') || generate4DigitPin();
+                        const errEl = $('signupErrorMsg');
+                        if (!email || !storeName) {
+                            if (errEl) {
+                                errEl.textContent = 'Please enter both Email Address and Store Name.';
+                                errEl.classList.remove('hidden');
+                            }
+                            return;
+                        }
+                        if (errEl) errEl.classList.add('hidden');
+
+                        const existing = await pullFromSupabase(storeCode);
+                        if (existing) {
+                            if (errEl) {
+                                errEl.textContent = 'Personal Code ' + storeCode + ' is already taken. Click "New".';
+                                errEl.classList.remove('hidden');
+                            }
+                            return;
+                        }
+
+                        const c = getDefaultCutoff();
+                        state = {
+                            companyName: storeName,
+                            email: email,
+                            employeeCode: employeeCode,
+                            employees: [
+                                {
+                                    id: 'emp-' + Date.now(),
+                                    name: 'Sample Employee',
+                                    role: 'Staff',
+                                    accessCode: employeeCode,
+                                    dailyRate: 750,
+                                    regHours: 14,
+                                    otRate: 0,
+                                    advance: 0,
+                                    startDate: c.start,
+                                    endDate: c.end,
+                                    logs: createSampleLogs(c.start, false)
+                                }
+                            ],
+                            activeId: null,
+                            history: [],
+                            lastSavedAt: new Date().toISOString()
+                        };
+                        state.activeId = state.employees[0].id;
+
+                        try {
+                            localStorage.setItem(STORE_CODE_KEY, storeCode);
+                            localStorage.setItem(MANAGER_PIN_KEY, managerCode);
+                            localStorage.setItem(EMPLOYEE_PIN_KEY, employeeCode);
+                        } catch (err) {}
+                        if ($('storeCodeInput')) $('storeCodeInput').value = storeCode;
+
+                        saveSession('manager', null);
+                        saveState();
+                        closeLoginGate();
+                        renderAll();
+                        await syncToSupabase();
+
+                        const summary = [
+                            storeName + ' (' + email + ')',
+                            'Personal Code: ' + storeCode,
+                            'Manager 4-Digit Code: ' + managerCode,
+                            'Employee 4-Digit Code: ' + employeeCode
+                        ].join('\n');
+                        copyText(summary, 'Codes copied! Mgr: ' + managerCode + ' | Emp: ' + employeeCode);
+                    });
+                }
                 if ($('switchRoleBtn')) {
                     $('switchRoleBtn').addEventListener('click', function () {
                         openLoginGate(isManager() ? 'employee' : 'manager');
@@ -1294,7 +1492,7 @@
 
                         if (pin !== expectedPin) {
                             if (errEl) {
-                                errEl.textContent = 'Incorrect Manager PIN for ' + storeCode + '. Default is 1234.';
+                                errEl.textContent = 'Incorrect 4-digit Manager Code for ' + storeCode + '.';
                                 errEl.classList.remove('hidden');
                             }
                             return;
@@ -1307,6 +1505,8 @@
                                 companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
                                     ? remote.payload.companyName.trim()
                                     : DEFAULT_COMPANY_NAME,
+                                email: remote.payload.email || '',
+                                employeeCode: remote.payload.employeeCode || '',
                                 employees: remote.payload.employees.map(normalizeEmployee),
                                 activeId: remote.payload.activeId || remote.payload.employees[0].id,
                                 history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
@@ -1328,8 +1528,8 @@
                         e.preventDefault();
                         const storeCode = getStoreCode();
                         const empId = $('employeeLoginSelect') ? $('employeeLoginSelect').value : '';
-                        const accessCode = normalizeCode($('employeeAccessCodeInput') ? $('employeeAccessCodeInput').value : '');
-                        const errEl = $('loginErrorMsg');
+                        const accessCode = $('employeeAccessCodeInput') ? $('employeeAccessCodeInput').value.trim() : '';
+                        const errEl = $('empLoginErrorMsg');
                         if (!empId) return;
 
                         try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
@@ -1340,6 +1540,8 @@
                                 companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
                                     ? remote.payload.companyName.trim()
                                     : DEFAULT_COMPANY_NAME,
+                                email: remote.payload.email || '',
+                                employeeCode: remote.payload.employeeCode || '',
                                 employees: remote.payload.employees.map(normalizeEmployee),
                                 activeId: empId,
                                 history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
@@ -1348,10 +1550,10 @@
                         }
 
                         const emp = state.employees.find(function (x) { return x.id === empId; });
-                        if (emp && emp.accessCode && normalizeCode(emp.accessCode) !== accessCode) {
-                            setLoginTab('manager');
+                        const expectedCode = (emp && emp.accessCode) ? String(emp.accessCode) : getEmployeePin();
+                        if (expectedCode && accessCode !== expectedCode) {
                             if (errEl) {
-                                errEl.textContent = 'Invalid Employee Unique Code for ' + emp.name + '.';
+                                errEl.textContent = 'Invalid 4-digit Employee Code.';
                                 errEl.classList.remove('hidden');
                             }
                             return;
@@ -1387,7 +1589,7 @@
                         id: (e && e.id) ? e.id : ('emp-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
                         name: (e && e.name) ? e.name : 'Employee',
                         role: (e && e.role) ? e.role : '',
-                        accessCode: (e && e.accessCode) ? normalizeCode(e.accessCode) : '',
+                        accessCode: (e && e.accessCode) ? String(e.accessCode).trim() : '',
                         dailyRate: Math.max(0, Number(e && e.dailyRate) || 0),
                         regHours: Math.min(24, Math.max(1, Number(e && e.regHours) || 14)),
                         otRate: Math.max(0, Number(e && e.otRate) || 0),
@@ -1413,6 +1615,8 @@
                                 companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
                                     ? parsed.companyName.trim()
                                     : DEFAULT_COMPANY_NAME,
+                                email: parsed.email || '',
+                                employeeCode: parsed.employeeCode || '',
                                 employees: parsed.employees.map(normalizeEmployee),
                                 activeId: parsed.activeId || parsed.employees[0].id,
                                 history: Array.isArray(parsed.history) ? parsed.history : [],
@@ -1604,6 +1808,7 @@
                                 id: 'emp-' + Date.now(),
                                 name: name,
                                 role: role,
+                                accessCode: getEmployeePin(),
                                 dailyRate: dailyRate,
                                 regHours: regHours,
                                 advance: 0,
@@ -2533,6 +2738,8 @@
                                     companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
                                         ? parsed.companyName.trim()
                                         : DEFAULT_COMPANY_NAME,
+                                    email: parsed.email || '',
+                                    employeeCode: parsed.employeeCode || '',
                                     employees: parsed.employees.map(normalizeEmployee),
                                     activeId: parsed.activeId || parsed.employees[0].id,
                                     history: Array.isArray(parsed.history) ? parsed.history : [],
