@@ -230,7 +230,7 @@
 
             <!-- Toolbar Actions -->
             <div class="flex items-center gap-2 shrink-0 flex-wrap lg:flex-nowrap justify-end">
-                <div class="hidden xl:flex h-10 items-center gap-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Auto-saves to localStorage">
+                <div class="hidden xl:flex h-10 items-center gap-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Auto-saves to localStorage & Supabase">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span id="lastSavedBadge" class="whitespace-nowrap">Last saved: Ready</span>
                 </div>
@@ -853,29 +853,22 @@
         </div>
     </div>
 
-    <!-- Dual Login Gate Modal (Manager, Employee & Sign Up) -->
+    <!-- Dual Login Gate Modal (Manager Email/Password, Employee PIN, & Manager Sign Up) -->
     <div id="loginGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
             <div class="px-6 pt-6 pb-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-blue-300">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        Ledger Access
+                        Supabase Auth
                     </span>
                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 notranslate">DTR Cloud</span>
                 </div>
                 <h2 class="text-xl font-extrabold tracking-tight">Sign in to Workspace</h2>
-                <p class="text-xs text-slate-300">One email signs up the entire store. Managers assign individual 4-digit PINs per employee inside the Employee PINs dashboard.</p>
+                <p class="text-xs text-slate-300">Managers sign in with Email &amp; Password via Supabase Auth. Employees view their DTR using the Store Code and their 4-digit PIN.</p>
             </div>
 
             <div class="p-6 space-y-4">
-                <!-- Personal Code -->
-                <div id="storeCodeGroup" class="space-y-1">
-                    <label for="storeCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Code</label>
-                    <input id="storeCodeInput" type="text" placeholder="e.g., LJVG-2026"
-                        class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-
                 <!-- 3-Way Auth Mode Tabs -->
                 <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
                     <button id="tabManagerLogin" type="button"
@@ -892,30 +885,40 @@
                     </button>
                 </div>
 
-                <!-- Manager Login Form -->
+                <!-- Manager Login Form (Real Supabase Email + Password Auth) -->
                 <form id="managerLoginForm" class="space-y-3">
                     <div class="space-y-1">
-                        <label for="managerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Digit Manager Code</label>
-                        <input id="managerPinInput" type="password" inputmode="numeric" maxlength="4" required placeholder="e.g., 1234"
-                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold tracking-widest text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <label for="managerEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Manager Email</label>
+                        <input id="managerEmailInput" type="email" required placeholder="manager@store.com"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="managerPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Password</label>
+                        <input id="managerPasswordInput" type="password" required placeholder="Enter password"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
                     <button type="submit"
                         class="min-h-[44px] w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
-                        Continue as Manager
+                        Sign In as Manager
                     </button>
                 </form>
 
-                <!-- Employee Login Form -->
+                <!-- Employee Login Form (View-only via Store Code + 4-digit Employee PIN) -->
                 <form id="employeeLoginForm" class="hidden space-y-3">
+                    <div class="space-y-1">
+                        <label for="storeCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Store / Personal Code</label>
+                        <input id="storeCodeInput" type="text" placeholder="e.g., LJVG-2026"
+                            class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
                     <div class="space-y-1">
                         <label for="employeeLoginSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Employee</label>
                         <select id="employeeLoginSelect"
                             class="min-h-[44px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
                     </div>
                     <div class="space-y-1">
-                        <label for="employeeAccessCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Digit Employee Code</label>
-                        <input id="employeeAccessCodeInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit code"
+                        <label for="employeeAccessCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Digit Employee PIN</label>
+                        <input id="employeeAccessCodeInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN"
                             class="min-h-[42px] w-full px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold tracking-widest text-slate-900 dark:text-white notranslate focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <p id="empLoginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3 py-2"></p>
@@ -945,8 +948,8 @@
                 </form>
 
                 <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-                    <span>Offline cache: <strong class="text-slate-700 dark:text-slate-200">Enabled</strong></span>
-                    <span class="notranslate">Default PIN: 1234</span>
+                    <span>Cloud Auth: <strong class="text-emerald-600 dark:text-emerald-400">Connected</strong></span>
+                    <span class="notranslate">RLS Protected</span>
                 </div>
             </div>
         </div>
@@ -970,15 +973,13 @@
                 const STORAGE_KEY = 'ph_multi_dtr_tracker_v2';
                 const THEME_KEY = 'ph_multi_dtr_theme_v2';
                 const SESSION_KEY = 'ph_multi_dtr_session_v1';
-                const MANAGER_PIN_KEY = 'ph_multi_dtr_mgr_pin_v1';
                 const EMPLOYEE_PIN_KEY = 'ph_multi_dtr_emp_pin_v1';
                 const STORE_CODE_KEY = 'ph_multi_dtr_store_code_v1';
-                const DEFAULT_MANAGER_PIN = '1234';
                 const DEFAULT_COMPANY_NAME = 'Leony & Joel Vegetable and Grocery Store';
 
-                // Replace with your Supabase Project URL and Anon Key
-                const SUPABASE_URL = '';
-                const SUPABASE_ANON_KEY = '';
+                // Connected Supabase Project URL & Publishable (Anon) Key
+                const SUPABASE_URL = 'https://dpfvpdyiymcpjzhqxsbo.supabase.co';
+                const SUPABASE_ANON_KEY = 'sb_publishable_3CGXpQeoBmHm8AIxvw--lQ_zr6HE3Yz';
                 const SUPABASE_TABLE = 'dtr_workspaces';
 
                 const DAY_TYPES = {
@@ -1004,7 +1005,7 @@
 
                 function getStoreCode() {
                     try {
-                        const raw = $('storeCodeInput') ? $('storeCodeInput').value : localStorage.getItem(STORE_CODE_KEY);
+                        const raw = (state && state.storeCode) || ($('storeCodeInput') ? $('storeCodeInput').value : '') || localStorage.getItem(STORE_CODE_KEY);
                         return normalizeCode(raw) || 'DEFAULT-STORE';
                     } catch (e) {
                         return 'DEFAULT-STORE';
@@ -1018,18 +1019,16 @@
                 let isSyncingSupabase = false;
                 let supabaseSyncTimer = null;
 
-                async function pullFromSupabase(storeCode) {
-                    if (!hasSupabaseConfig()) return null;
-                    const code = normalizeCode(storeCode);
-                    if (!code) return null;
+                async function pullManagerWorkspaceFromSupabase(userId, accessToken) {
+                    if (!hasSupabaseConfig() || !userId || !accessToken) return null;
                     try {
                         const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_TABLE +
-                            '?store_code=eq.' + encodeURIComponent(code) + '&select=store_code,manager_pin_hash,payload,updated_at';
+                            '?owner_id=eq.' + encodeURIComponent(userId) + '&select=owner_id,store_code,employee_code,payload,updated_at';
                         const res = await fetch(url, {
                             method: 'GET',
                             headers: {
                                 apikey: SUPABASE_ANON_KEY,
-                                Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+                                Authorization: 'Bearer ' + accessToken
                             }
                         });
                         if (!res.ok) return null;
@@ -1040,15 +1039,41 @@
                     }
                 }
 
+                async function pullEmployeeWorkspaceRpc(storeCode, employeeCode) {
+                    if (!hasSupabaseConfig() || !storeCode || !employeeCode) return null;
+                    try {
+                        const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/rpc/get_employee_workspace';
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                apikey: SUPABASE_ANON_KEY,
+                                Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                p_store_code: normalizeCode(storeCode),
+                                p_employee_code: String(employeeCode).trim()
+                            })
+                        });
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        return (data && typeof data === 'object') ? data : null;
+                    } catch (e) {
+                        return null;
+                    }
+                }
+
                 async function syncToSupabase() {
                     if (!hasSupabaseConfig() || isSyncingSupabase || !isManager()) return;
+                    if (!currentSession || !currentSession.userId || !currentSession.accessToken) return;
                     const code = getStoreCode();
                     isSyncingSupabase = true;
                     try {
-                        const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_TABLE + '?on_conflict=store_code';
-                        const payload = {
+                        const url = SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_TABLE + '?on_conflict=owner_id';
+                        const body = {
+                            owner_id: currentSession.userId,
                             store_code: code,
-                            manager_pin_hash: getManagerPin(),
+                            employee_code: state.employeeCode || '0000',
                             payload: state,
                             updated_at: new Date().toISOString()
                         };
@@ -1056,11 +1081,11 @@
                             method: 'POST',
                             headers: {
                                 apikey: SUPABASE_ANON_KEY,
-                                Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+                                Authorization: 'Bearer ' + currentSession.accessToken,
                                 'Content-Type': 'application/json',
                                 Prefer: 'resolution=merge-duplicates,return=minimal'
                             },
-                            body: JSON.stringify(payload)
+                            body: JSON.stringify(body)
                         });
                         if (res.ok) {
                             setText('lastSavedBadge', 'Cloud synced: ' + code);
@@ -1196,13 +1221,15 @@
                     const c = getDefaultCutoff();
                     return {
                         companyName: DEFAULT_COMPANY_NAME,
+                        storeCode: generateUniqueStoreCode(DEFAULT_COMPANY_NAME),
                         email: '',
-                        employeeCode: '',
+                        employeeCode: '0000',
                         employees: [
                             {
                                 id: 'emp-juan',
                                 name: 'Juan Dela Cruz',
                                 role: 'Duty Supervisor',
+                                accessCode: '1111',
                                 dailyRate: 850,
                                 regHours: 14,
                                 advance: 0,
@@ -1214,6 +1241,7 @@
                                 id: 'emp-maria',
                                 name: 'Maria Santos',
                                 role: 'Shift Staff',
+                                accessCode: '2222',
                                 dailyRate: 700,
                                 regHours: 14,
                                 advance: 0,
@@ -1230,7 +1258,7 @@
 
                 // Application State
                 let state = createDefaultState();
-                let currentSession = { role: null, employeeId: null };
+                let currentSession = { role: null, employeeId: null, userId: null, accessToken: null, email: null };
                 let empModalMode = 'add';
                 let confirmCallback = null;
                 let historyFilterMode = 'active';
@@ -1251,14 +1279,6 @@
                     return currentSession && currentSession.role === 'manager';
                 }
 
-                function getManagerPin() {
-                    try {
-                        return localStorage.getItem(MANAGER_PIN_KEY) || DEFAULT_MANAGER_PIN;
-                    } catch (e) {
-                        return DEFAULT_MANAGER_PIN;
-                    }
-                }
-
                 function getEmployeePin() {
                     try {
                         return (state && state.employeeCode) ? String(state.employeeCode) : (localStorage.getItem(EMPLOYEE_PIN_KEY) || '');
@@ -1267,8 +1287,14 @@
                     }
                 }
 
-                function saveSession(role, employeeId) {
-                    currentSession = { role: role, employeeId: employeeId || null };
+                function saveSession(role, employeeId, authMeta) {
+                    currentSession = {
+                        role: role,
+                        employeeId: employeeId || null,
+                        userId: (authMeta && authMeta.userId) || null,
+                        accessToken: (authMeta && authMeta.accessToken) || null,
+                        email: (authMeta && authMeta.email) || null
+                    };
                     try {
                         sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
                     } catch (e) {}
@@ -1280,7 +1306,13 @@
                         if (!raw) return;
                         const parsed = JSON.parse(raw);
                         if (parsed && (parsed.role === 'manager' || parsed.role === 'employee')) {
-                            currentSession = { role: parsed.role, employeeId: parsed.employeeId || null };
+                            currentSession = {
+                                role: parsed.role,
+                                employeeId: parsed.employeeId || null,
+                                userId: parsed.userId || null,
+                                accessToken: parsed.accessToken || null,
+                                email: parsed.email || null
+                            };
                         }
                     } catch (e) {}
                 }
@@ -1293,12 +1325,13 @@
                     if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
                     if (eErrEl) { eErrEl.textContent = ''; eErrEl.classList.add('hidden'); }
                     if (sErrEl) { sErrEl.textContent = ''; sErrEl.classList.add('hidden'); }
-                    if ($('managerPinInput')) $('managerPinInput').value = '';
+                    if ($('managerPasswordInput')) $('managerPasswordInput').value = '';
                     if ($('employeeAccessCodeInput')) $('employeeAccessCodeInput').value = '';
                     if ($('signupPasswordInput')) $('signupPasswordInput').value = '';
+                    if ($('managerEmailInput') && state.email) $('managerEmailInput').value = state.email;
                     if ($('storeCodeInput')) {
                         try {
-                            $('storeCodeInput').value = localStorage.getItem(STORE_CODE_KEY) || '';
+                            $('storeCodeInput').value = state.storeCode || localStorage.getItem(STORE_CODE_KEY) || '';
                         } catch (e) {}
                     }
 
@@ -1332,7 +1365,6 @@
                     const formMgr = $('managerLoginForm');
                     const formEmp = $('employeeLoginForm');
                     const formUp = $('signupForm');
-                    const storeGroup = $('storeCodeGroup');
 
                     if (tabMgr) {
                         tabMgr.className = isMgr
@@ -1352,7 +1384,6 @@
                     if (formMgr) formMgr.classList.toggle('hidden', !isMgr);
                     if (formEmp) formEmp.classList.toggle('hidden', !isEmp);
                     if (formUp) formUp.classList.toggle('hidden', !isUp);
-                    if (storeGroup) storeGroup.classList.toggle('hidden', isUp);
                 }
 
                 function applyRolePermissions() {
@@ -1398,6 +1429,8 @@
                         setLoginTab('signup');
                     });
                 }
+
+                // Sign Up (Real Supabase Auth /auth/v1/signup)
                 if ($('signupForm')) {
                     $('signupForm').addEventListener('submit', async function (e) {
                         e.preventDefault();
@@ -1413,132 +1446,187 @@
                         }
                         if (errEl) errEl.classList.add('hidden');
 
-                        if (hasSupabaseConfig()) {
-                            try {
-                                const authRes = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/signup', {
-                                    method: 'POST',
-                                    headers: {
-                                        apikey: SUPABASE_ANON_KEY,
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({ email: email, password: password })
-                                });
-                                const authData = await authRes.json();
-                                if (!authRes.ok) {
-                                    if (errEl) {
-                                        errEl.textContent = (authData && (authData.msg || authData.error_description || authData.error)) || 'Sign up failed.';
-                                        errEl.classList.remove('hidden');
-                                    }
-                                    return;
-                                }
-                            } catch (err) {
+                        try {
+                            const authRes = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/signup', {
+                                method: 'POST',
+                                headers: {
+                                    apikey: SUPABASE_ANON_KEY,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ email: email, password: password })
+                            });
+                            const authData = await authRes.json();
+                            if (!authRes.ok) {
                                 if (errEl) {
-                                    errEl.textContent = 'Unable to connect to Supabase Auth.';
+                                    errEl.textContent = (authData && (authData.msg || authData.error_description || authData.error)) || 'Sign up failed.';
                                     errEl.classList.remove('hidden');
                                 }
                                 return;
                             }
-                        }
 
-                        state.email = email;
-                        saveSession('manager', null);
-                        saveState();
-                        closeLoginGate();
-                        renderAll();
-                        await syncToSupabase();
-                        showToast('Manager account created for ' + email);
+                            const userId = (authData && authData.user && authData.user.id) || (authData && authData.id) || null;
+                            const accessToken = (authData && authData.access_token) || null;
+
+                            state.email = email;
+                            if (!state.storeCode) {
+                                state.storeCode = generateUniqueStoreCode(getCompanyName());
+                            }
+                            try { localStorage.setItem(STORE_CODE_KEY, state.storeCode); } catch (err) {}
+
+                            if (!accessToken) {
+                                if (errEl) {
+                                    errEl.textContent = 'Account created! Please check your email to confirm, then sign in on the Manager tab.';
+                                    errEl.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl px-3 py-2';
+                                    errEl.classList.remove('hidden');
+                                }
+                                showToast('Check your email to confirm your account.');
+                                return;
+                            }
+
+                            saveSession('manager', null, { userId: userId, accessToken: accessToken, email: email });
+                            saveState();
+                            closeLoginGate();
+                            renderAll();
+                            await syncToSupabase();
+                            showToast('Manager account created & synced to Supabase!');
+                        } catch (err) {
+                            if (errEl) {
+                                errEl.textContent = 'Unable to connect to Supabase Auth. Check your internet connection.';
+                                errEl.classList.remove('hidden');
+                            }
+                        }
                     });
                 }
+
                 if ($('switchRoleBtn')) {
                     $('switchRoleBtn').addEventListener('click', function () {
                         openLoginGate(isManager() ? 'employee' : 'manager');
                     });
                 }
 
+                // Manager Login (Real Supabase Auth /auth/v1/token?grant_type=password)
                 if ($('managerLoginForm')) {
                     $('managerLoginForm').addEventListener('submit', async function (e) {
                         e.preventDefault();
-                        const storeCode = getStoreCode();
-                        const pin = $('managerPinInput') ? $('managerPinInput').value.trim() : '';
+                        const email = $('managerEmailInput') ? $('managerEmailInput').value.trim() : '';
+                        const password = $('managerPasswordInput') ? $('managerPasswordInput').value : '';
                         const errEl = $('loginErrorMsg');
+                        if (errEl) errEl.classList.add('hidden');
 
-                        try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
-
-                        const remote = await pullFromSupabase(storeCode);
-                        const expectedPin = (remote && remote.manager_pin_hash) ? String(remote.manager_pin_hash) : getManagerPin();
-
-                        if (pin !== expectedPin) {
+                        if (!email || !password) {
                             if (errEl) {
-                                errEl.textContent = 'Incorrect 4-digit Manager Code for ' + storeCode + '.';
+                                errEl.textContent = 'Please enter both email and password.';
                                 errEl.classList.remove('hidden');
                             }
                             return;
                         }
 
-                        try { localStorage.setItem(MANAGER_PIN_KEY, expectedPin); } catch (err) {}
+                        try {
+                            const authRes = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/token?grant_type=password', {
+                                method: 'POST',
+                                headers: {
+                                    apikey: SUPABASE_ANON_KEY,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ email: email, password: password })
+                            });
+                            const authData = await authRes.json();
+                            if (!authRes.ok || !authData.access_token || !authData.user) {
+                                if (errEl) {
+                                    errEl.textContent = (authData && (authData.error_description || authData.msg || authData.error)) || 'Invalid email or password.';
+                                    errEl.classList.remove('hidden');
+                                }
+                                return;
+                            }
 
-                        if (remote && remote.payload && Array.isArray(remote.payload.employees) && remote.payload.employees.length > 0) {
-                            state = {
-                                companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
-                                    ? remote.payload.companyName.trim()
-                                    : DEFAULT_COMPANY_NAME,
-                                email: remote.payload.email || '',
-                                employeeCode: remote.payload.employeeCode || '',
-                                employees: remote.payload.employees.map(normalizeEmployee),
-                                activeId: remote.payload.activeId || remote.payload.employees[0].id,
-                                history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
-                                lastSavedAt: remote.updated_at || new Date().toISOString()
-                            };
+                            const userId = authData.user.id;
+                            const accessToken = authData.access_token;
+
+                            saveSession('manager', null, { userId: userId, accessToken: accessToken, email: email });
+
+                            const remote = await pullManagerWorkspaceFromSupabase(userId, accessToken);
+                            if (remote && remote.payload && Array.isArray(remote.payload.employees) && remote.payload.employees.length > 0) {
+                                state = {
+                                    companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
+                                        ? remote.payload.companyName.trim()
+                                        : DEFAULT_COMPANY_NAME,
+                                    storeCode: remote.store_code || remote.payload.storeCode || generateUniqueStoreCode(DEFAULT_COMPANY_NAME),
+                                    email: email,
+                                    employeeCode: remote.employee_code || remote.payload.employeeCode || '0000',
+                                    employees: remote.payload.employees.map(normalizeEmployee),
+                                    activeId: remote.payload.activeId || remote.payload.employees[0].id,
+                                    history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
+                                    lastSavedAt: remote.updated_at || new Date().toISOString()
+                                };
+                            } else {
+                                state.email = email;
+                                if (!state.storeCode) state.storeCode = generateUniqueStoreCode(getCompanyName());
+                                await syncToSupabase();
+                            }
+
+                            try { localStorage.setItem(STORE_CODE_KEY, state.storeCode); } catch (err) {}
+                            saveState();
+                            closeLoginGate();
+                            renderAll();
+                            showToast('Manager logged in (' + state.storeCode + ').');
+                        } catch (err) {
+                            if (errEl) {
+                                errEl.textContent = 'Unable to connect to Supabase Auth.';
+                                errEl.classList.remove('hidden');
+                            }
                         }
-
-                        saveSession('manager', null);
-                        saveState();
-                        closeLoginGate();
-                        renderAll();
-                        await syncToSupabase();
-                        showToast('Manager logged in (' + storeCode + ').');
                     });
                 }
 
+                // Employee Login (View-only via Store Code + 4-digit Employee PIN)
                 if ($('employeeLoginForm')) {
                     $('employeeLoginForm').addEventListener('submit', async function (e) {
                         e.preventDefault();
-                        const storeCode = getStoreCode();
+                        const storeCode = normalizeCode($('storeCodeInput') ? $('storeCodeInput').value : '');
                         const empId = $('employeeLoginSelect') ? $('employeeLoginSelect').value : '';
                         const accessCode = $('employeeAccessCodeInput') ? $('employeeAccessCodeInput').value.trim() : '';
                         const errEl = $('empLoginErrorMsg');
-                        if (!empId) return;
+                        if (errEl) errEl.classList.add('hidden');
 
-                        try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
-
-                        const remote = await pullFromSupabase(storeCode);
-                        if (remote && remote.payload && Array.isArray(remote.payload.employees) && remote.payload.employees.length > 0) {
-                            state = {
-                                companyName: (typeof remote.payload.companyName === 'string' && remote.payload.companyName.trim())
-                                    ? remote.payload.companyName.trim()
-                                    : DEFAULT_COMPANY_NAME,
-                                email: remote.payload.email || '',
-                                employeeCode: remote.payload.employeeCode || '',
-                                employees: remote.payload.employees.map(normalizeEmployee),
-                                activeId: empId,
-                                history: Array.isArray(remote.payload.history) ? remote.payload.history : [],
-                                lastSavedAt: remote.updated_at || new Date().toISOString()
-                            };
-                        }
-
-                        const emp = state.employees.find(function (x) { return x.id === empId; });
-                        const expectedCode = (emp && emp.accessCode) ? String(emp.accessCode) : getEmployeePin();
-                        if (expectedCode && accessCode !== expectedCode) {
+                        if (!storeCode || !accessCode) {
                             if (errEl) {
-                                errEl.textContent = 'Invalid 4-digit Employee Code.';
+                                errEl.textContent = 'Please enter both your Store Code and 4-digit PIN.';
                                 errEl.classList.remove('hidden');
                             }
                             return;
                         }
 
-                        state.activeId = empId;
+                        try { localStorage.setItem(STORE_CODE_KEY, storeCode); } catch (err) {}
+
+                        const remotePayload = await pullEmployeeWorkspaceRpc(storeCode, accessCode);
+                        if (remotePayload && Array.isArray(remotePayload.employees) && remotePayload.employees.length > 0) {
+                            state = {
+                                companyName: (typeof remotePayload.companyName === 'string' && remotePayload.companyName.trim())
+                                    ? remotePayload.companyName.trim()
+                                    : DEFAULT_COMPANY_NAME,
+                                storeCode: storeCode,
+                                email: remotePayload.email || '',
+                                employeeCode: remotePayload.employeeCode || accessCode,
+                                employees: remotePayload.employees.map(normalizeEmployee),
+                                activeId: empId || remotePayload.activeId || remotePayload.employees[0].id,
+                                history: Array.isArray(remotePayload.history) ? remotePayload.history : [],
+                                lastSavedAt: new Date().toISOString()
+                            };
+                        } else {
+                            const localEmp = state.employees.find(function (x) { return x.id === empId; });
+                            const expectedCode = (localEmp && localEmp.accessCode) ? String(localEmp.accessCode) : getEmployeePin();
+                            if (!expectedCode || accessCode !== expectedCode) {
+                                if (errEl) {
+                                    errEl.textContent = 'Invalid Store Code or 4-digit Employee PIN.';
+                                    errEl.classList.remove('hidden');
+                                }
+                                return;
+                            }
+                        }
+
+                        state.activeId = empId || (state.employees[0] && state.employees[0].id) || null;
                         saveState();
-                        saveSession('employee', empId);
+                        saveSession('employee', state.activeId, null);
                         closeLoginGate();
                         renderAll();
                         showToast('Employee logged in (' + storeCode + ').');
@@ -1592,8 +1680,9 @@
                                 companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
                                     ? parsed.companyName.trim()
                                     : DEFAULT_COMPANY_NAME,
+                                storeCode: parsed.storeCode || localStorage.getItem(STORE_CODE_KEY) || generateUniqueStoreCode(DEFAULT_COMPANY_NAME),
                                 email: parsed.email || '',
-                                employeeCode: parsed.employeeCode || '',
+                                employeeCode: parsed.employeeCode || '0000',
                                 employees: parsed.employees.map(normalizeEmployee),
                                 activeId: parsed.activeId || parsed.employees[0].id,
                                 history: Array.isArray(parsed.history) ? parsed.history : [],
@@ -1785,7 +1874,7 @@
                                 id: 'emp-' + Date.now(),
                                 name: name,
                                 role: role,
-                                accessCode: getEmployeePin(),
+                                accessCode: generate4DigitPin(),
                                 dailyRate: dailyRate,
                                 regHours: regHours,
                                 advance: 0,
@@ -2100,7 +2189,7 @@
                 function renderPinDashboardModal() {
                     const tbody = $('pinDashTableBody');
                     if (!tbody) return;
-                    setText('pinDashStoreEmail', state.email || 'Not set (offline mode)');
+                    setText('pinDashStoreEmail', (currentSession.email || state.email || 'Not set') + ' • Store Code: ' + getStoreCode());
                     tbody.innerHTML = '';
 
                     state.employees.forEach(function (emp) {
@@ -2178,7 +2267,7 @@
 
                 if ($('copyAllPinsBtn')) {
                     $('copyAllPinsBtn').addEventListener('click', function () {
-                        const lines = [getCompanyName() + ' - Employee Login PINs', 'Personal Code: ' + getStoreCode(), ''];
+                        const lines = [getCompanyName() + ' - Employee Login PINs', 'Store Code: ' + getStoreCode(), ''];
                         state.employees.forEach(function (emp) {
                             lines.push(emp.name + ': ' + (emp.accessCode || 'Not set'));
                         });
@@ -2806,8 +2895,9 @@
                                     companyName: (typeof parsed.companyName === 'string' && parsed.companyName.trim())
                                         ? parsed.companyName.trim()
                                         : DEFAULT_COMPANY_NAME,
-                                    email: parsed.email || '',
-                                    employeeCode: parsed.employeeCode || '',
+                                    storeCode: parsed.storeCode || state.storeCode || generateUniqueStoreCode(DEFAULT_COMPANY_NAME),
+                                    email: parsed.email || state.email || '',
+                                    employeeCode: parsed.employeeCode || state.employeeCode || '0000',
                                     employees: parsed.employees.map(normalizeEmployee),
                                     activeId: parsed.activeId || parsed.employees[0].id,
                                     history: Array.isArray(parsed.history) ? parsed.history : [],
