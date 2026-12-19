@@ -837,16 +837,16 @@
                         <button type="button" id="thermal80Btn" class="min-h-[32px] px-2.5 py-1 rounded-md bg-blue-600 text-white cursor-pointer transition">80mm</button>
                         <button type="button" id="thermal58Btn" class="min-h-[32px] px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 cursor-pointer transition">58mm</button>
                     </div>
-                </div>
-                <button type="button" id="closeThermalBtn" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer text-lg leading-none">✕</button>
-            </div>
-            <div class="thermal-paper-wrap p-4 bg-slate-100 dark:bg-slate-950 overflow-auto max-h-[65vh]">
-                <div id="thermalSlipPaper" class="thermal-receipt w-80 notranslate"></div>
-            </div>
-            <div class="thermal-no-print flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div class="thermal-no-print flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex-wrap">
                 <span class="text-[11px] text-slate-500 dark:text-slate-400">Margins: None • Scale: 100%</span>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                     <button type="button" id="cancelThermalBtn" class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">Close</button>
+                    <button type="button" id="bluetoothThermalBtn" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11L12 22V2l5.5 5.5-11 11"/>
+                        </svg>
+                        <span>Bluetooth Print</span>
+                    </button>
                     <button type="button" id="printThermalBtn" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm">Print Slip</button>
                 </div>
             </div>
@@ -3066,6 +3066,198 @@
                             document.body.classList.remove('thermal-print-mode');
                         }, 500);
                     });
+                }
+
+                // Web Bluetooth ESC/POS Thermal Printing (80mm / 58mm)
+                function buildThermalEscPosText(emp, width) {
+                    const chars = width === '58' ? 32 : 48;
+                    const sep = '-'.repeat(chars);
+                    function padRow(left, right) {
+                        const l = String(left || '');
+                        const r = String(right || '');
+                        const space = Math.max(1, chars - l.length - r.length);
+                        return l + ' '.repeat(space) + r;
+                    }
+                    function centerText(text) {
+                        const t = String(text || '').slice(0, chars);
+                        const left = Math.max(0, Math.floor((chars - t.length) / 2));
+                        return ' '.repeat(left) + t;
+                    }
+                    function fmtPlainPHP(val) {
+                        const n = Number.isFinite(val) ? val : 0;
+                        return 'PHP ' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    }
+
+                    const regLimit = (Number(emp.regHours) > 0) ? Number(emp.regHours) : 14;
+                    const dailyRate = Math.max(0, Number(emp.dailyRate) || 0);
+                    const hourlyRate = dailyRate / regLimit;
+                    const customOtRate = Math.max(0, Number(emp.otRate) || 0);
+                    const adv = Math.max(0, Number(emp.advance) || 0);
+
+                    let daysWorked = 0;
+                    let sumTotalHrs = 0, sumRegHrs = 0, sumOtHrs = 0;
+                    let sumBasePay = 0, sumOtPay = 0, sumGrossPay = 0;
+                    const detailLines = [];
+
+                    (emp.logs || []).forEach(function (log) {
+                        const m = computeLog(log, emp);
+                        if (!m.worked) return;
+                        daysWorked++;
+                        const dt = DAY_TYPES[log.dayType] || DAY_TYPES.regular;
+                        const basePay = m.regHrs * hourlyRate * dt.mult;
+                        const otPay = customOtRate > 0 ? (m.otHrs * customOtRate) : (m.otHrs * hourlyRate * dt.mult * 1.25);
+
+                        sumTotalHrs += m.totalHrs;
+                        sumRegHrs += m.regHrs;
+                        sumOtHrs += m.otHrs;
+                        sumBasePay += basePay;
+                        sumOtPay += otPay;
+                        sumGrossPay += m.pay;
+
+                        const shortDate = (log.date || '').slice(5) || '--';
+                        const tag = log.dayType === 'holiday' ? ' [RH]' : log.dayType === 'special' ? ' [SNW]' : '';
+                        detailLines.push(padRow(shortDate + tag + ' (' + m.totalHrs.toFixed(2) + 'h)', fmtPlainPHP(m.pay)));
+                        detailLines.push(padRow((log.timeIn || '') + '-' + (log.timeOut || ''), m.otHrs > 0 ? ('OT:' + m.otHrs.toFixed(1) + 'h') : 'Reg'));
+                    });
+
+                    const netPay = sumGrossPay - adv;
+                    const lines = [
+                        centerText(getCompanyName()),
+                        centerText('DTR PAYSLIP SUMMARY'),
+                        centerText((emp.startDate || '--') + ' to ' + (emp.endDate || '--')),
+                        sep,
+                        padRow('Employee:', emp.name),
+                        emp.role ? padRow('Role:', emp.role) : null,
+                        padRow('Rate/Day:', fmtPlainPHP(dailyRate)),
+                        padRow('Hourly (' + regLimit + 'h):', fmtPlainPHP(hourlyRate)),
+                        sep,
+                        centerText('ATTENDANCE (' + daysWorked + ' DAYS)'),
+                    ].filter(Boolean);
+
+                    if (detailLines.length) {
+                        detailLines.forEach(function (l) { lines.push(l); });
+                    } else {
+                        lines.push(centerText('No attendance recorded.'));
+                    }
+
+                    lines.push(
+                        sep,
+                        padRow('Total Hours:', sumTotalHrs.toFixed(2) + ' h'),
+                        padRow('Regular Hours:', sumRegHrs.toFixed(2) + ' h'),
+                        padRow('OT Hours:', sumOtHrs.toFixed(2) + ' h'),
+                        sep,
+                        padRow('Regular Pay:', fmtPlainPHP(sumBasePay))
+                    );
+                    if (sumOtPay > 0) {
+                        lines.push(padRow('OT Pay:', '+' + fmtPlainPHP(sumOtPay)));
+                    }
+                    lines.push(
+                        padRow('Gross Pay:', fmtPlainPHP(sumGrossPay)),
+                        padRow('Advance/Bali:', '-' + fmtPlainPHP(adv)),
+                        sep,
+                        padRow('NET PAY:', fmtPlainPHP(netPay)),
+                        sep,
+                        '',
+                        centerText('______________________'),
+                        centerText('Received by / Signature'),
+                        centerText('Built with ranz.dev'),
+                        '',
+                        '',
+                        ''
+                    );
+                    return lines.join('\n') + '\n';
+                }
+
+                async function printThermalViaBluetooth() {
+                    const emp = getActiveEmployee();
+                    if (!emp) {
+                        showToast('No active employee selected.');
+                        return;
+                    }
+                    if (!navigator.bluetooth) {
+                        showToast('Bluetooth printing requires Chrome on Android/Desktop (HTTPS).');
+                        return;
+                    }
+
+                    const btn = $('bluetoothThermalBtn');
+                    const originalText = btn ? btn.innerHTML : '';
+                    try {
+                        if (btn) {
+                            btn.disabled = true;
+                            btn.textContent = 'Connecting...';
+                        }
+
+                        const device = await navigator.bluetooth.requestDevice({
+                            acceptAllDevices: true,
+                            optionalServices: [
+                                '000018f0-0000-1000-8000-00805f9b34fb',
+                                '0000ff00-0000-1000-8000-00805f9b34fb',
+                                'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+                                '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+                            ]
+                        });
+
+                        const server = await device.gatt.connect();
+                        const services = await server.getPrimaryServices();
+                        let writeChar = null;
+
+                        for (let i = 0; i < services.length; i++) {
+                            const chars = await services[i].getCharacteristics();
+                            for (let j = 0; j < chars.length; j++) {
+                                if (chars[j].properties.write || chars[j].properties.writeWithoutResponse) {
+                                    writeChar = chars[j];
+                                    break;
+                                }
+                            }
+                            if (writeChar) break;
+                        }
+
+                        if (!writeChar) {
+                            throw new Error('No writable Bluetooth characteristic found on this printer.');
+                        }
+
+                        const receiptText = buildThermalEscPosText(emp, thermalWidth);
+                        const encoder = new TextEncoder();
+                        const initCmd = new Uint8Array([0x1B, 0x40]); // ESC @ Initialize
+                        const bodyBytes = encoder.encode(receiptText);
+                        const cutCmd = new Uint8Array([0x1D, 0x56, 0x42, 0x00]); // Partial cut (ignored if unsupported)
+
+                        const payload = new Uint8Array(initCmd.length + bodyBytes.length + cutCmd.length);
+                        payload.set(initCmd, 0);
+                        payload.set(bodyBytes, initCmd.length);
+                        payload.set(cutCmd, initCmd.length + bodyBytes.length);
+
+                        const chunkSize = 100;
+                        for (let offset = 0; offset < payload.length; offset += chunkSize) {
+                            const chunk = payload.slice(offset, offset + chunkSize);
+                            if (writeChar.properties.writeWithoutResponse) {
+                                await writeChar.writeValueWithoutResponse(chunk);
+                            } else {
+                                await writeChar.writeValue(chunk);
+                            }
+                            await new Promise(function (resolve) { setTimeout(resolve, 25); });
+                        }
+
+                        showToast('Printed via Bluetooth!');
+                        if (server && server.connected) {
+                            server.disconnect();
+                        }
+                    } catch (err) {
+                        if (err && err.name === 'NotFoundError') {
+                            showToast('Bluetooth printer selection cancelled.');
+                        } else {
+                            showToast('Bluetooth print failed: ' + ((err && err.message) || 'Check printer connection.'));
+                        }
+                    } finally {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = originalText;
+                        }
+                    }
+                }
+
+                if ($('bluetoothThermalBtn')) {
+                    $('bluetoothThermalBtn').addEventListener('click', printThermalViaBluetooth);
                 }
 
                 // Initial Load & Render
